@@ -291,9 +291,17 @@ export function trainingInsights(params: {
   }
 }
 
-// ---- Stats available for a scope ----
-export function statsForScope(scope: 'team' | 'player'): StatDef[] {
-  return STATS.filter((s) => scope === 'team' || s.scope === 'both')
+// ---- Stats available for a scope. Action stats with no matching row in
+//      the team data are hidden (e.g. Set until sets are rated) ----
+export function statsForScope(
+  scope: 'team' | 'player',
+  teamRows: NotionDataRow[],
+): StatDef[] {
+  return STATS.filter(
+    (s) =>
+      (scope === 'team' || s.scope === 'both') &&
+      (s.source !== 'actions' || teamRows.some(s.filter)),
+  )
 }
 
 // ---- Default selection per scope / roster position ----
@@ -308,9 +316,9 @@ export function defaultStatIds(
     case 'DS':
       return ['rec_rating', 'rec_perfect', 'def_positive', 'rec_error']
     case 'MB':
-      return ['attack_eff', 'attack_kill', 'block_positive', 'serve_eff']
+      return ['attack_eff', 'attack_kill', 'block_points', 'serve_eff']
     case 'S':
-      return ['set_positive', 'set_error', 'serve_eff', 'def_positive']
+      return ['set_positive', 'serve_eff', 'def_positive', 'attack_eff']
     default:
       return ['attack_eff', 'attack_kill', 'rec_rating', 'serve_eff']
   }

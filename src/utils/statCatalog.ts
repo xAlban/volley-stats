@@ -1,4 +1,5 @@
 import { DataType, NotionDataRow, NotionNotation, RallyRow } from '@/types'
+import { actionTendency } from '@/utils/metrics'
 
 // ---- Statistic catalogue: single definition per statistic ----
 // ---- Rate / rating statistics are the MEAN of a per-action score
@@ -76,8 +77,6 @@ const PASS_POINTS: Record<NotionNotation, number> = {
   '-': 1,
   '/': 0,
 }
-// ---- Existing GPA weights (all skills) ----
-const GPA_POINTS = PASS_POINTS
 const SCORING_TYPES: DataType[] = ['attaque', 'service', 'bloc']
 
 export const STATS: StatDef[] = [
@@ -237,50 +236,21 @@ export const STATS: StatDef[] = [
   // ---- Defense ----
   {
     id: 'def_positive',
-    label: 'Positive defense %',
+    label: 'Dig success %',
     group: 'defense',
     unit: 'pct',
     higherIsBetter: true,
     minSample: 4,
     noun: 'digs',
-    description: '(++ and +) / defensive actions',
+    description:
+      'digs our team could attack / digs touched (older ++ count as success, / as fail)',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
     filter: ofType('défense'),
     score: positive,
   },
-  {
-    id: 'def_error',
-    label: 'Defense error %',
-    group: 'defense',
-    unit: 'pct',
-    higherIsBetter: false,
-    minSample: 4,
-    noun: 'digs',
-    description: 'errors / defensive actions',
-    scope: 'both',
-    source: 'actions',
-    kind: 'mean',
-    filter: ofType('défense'),
-    score: is('/'),
-  },
-  // ---- Block ----
-  {
-    id: 'block_positive',
-    label: 'Positive block %',
-    group: 'block',
-    unit: 'pct',
-    higherIsBetter: true,
-    minSample: 3,
-    noun: 'blocks',
-    description: '(kill blocks and touches) / block actions',
-    scope: 'both',
-    source: 'actions',
-    kind: 'mean',
-    filter: ofType('bloc'),
-    score: positive,
-  },
+  // ---- Block (only kill blocks are tracked) ----
   {
     id: 'block_points',
     label: 'Block points',
@@ -329,19 +299,20 @@ export const STATS: StatDef[] = [
   },
   // ---- Overall ----
   {
-    id: 'gpa',
-    label: 'GPA',
+    id: 'balance',
+    label: 'Balance',
     group: 'overall',
-    unit: 'rating',
+    unit: 'signedPct',
     higherIsBetter: true,
     minSample: 10,
     noun: 'actions',
-    description: 'average action quality on a 0–3 scale (all skills)',
+    description:
+      '(positive − negative) / actions, all skills. ++ or + = +1, - = −1, / = −1.5',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
     filter: () => true,
-    score: (r) => GPA_POINTS[r.value],
+    score: actionTendency,
   },
   {
     id: 'plus_minus',

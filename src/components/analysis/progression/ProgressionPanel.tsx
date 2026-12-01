@@ -6,12 +6,7 @@ import { LineChart as LineChartIcon } from 'lucide-react'
 import { RootState } from '@/store/store'
 import { NativeSelect } from '@/components/ui/native-select'
 import EmptyState from '@/components/dashboard/EmptyState'
-import {
-  STATS,
-  STAT_BY_ID,
-  STAT_GROUP_LABELS,
-  StatDef,
-} from '@/utils/statCatalog'
+import { STAT_BY_ID, STAT_GROUP_LABELS, StatDef } from '@/utils/statCatalog'
 import {
   Period,
   buildSeries,
@@ -160,7 +155,15 @@ export default function ProgressionPanel() {
     ? (teamRoster.find((p) => p.teamId === teamId && p.name === scope)
         ?.position ?? null)
     : null
-  const available = useMemo(() => statsForScope(scopeKind), [scopeKind])
+  const available = useMemo(
+    () => statsForScope(scopeKind, teamRows),
+    [scopeKind, teamRows],
+  )
+  // ---- Player-level stats with data, offered in compare mode ----
+  const compareStats = useMemo(
+    () => statsForScope('player', teamRows),
+    [teamRows],
+  )
   const selectedIds = (
     selectedByScope[scopeKey] ??
     readStored(scopeKey) ??
@@ -217,9 +220,7 @@ export default function ProgressionPanel() {
 
   // ---- Compare mode: one statistic, up to 4 players ----
   const compareDef: StatDef =
-    STAT_BY_ID[compareStatId]?.scope === 'both'
-      ? STAT_BY_ID[compareStatId]
-      : STAT_BY_ID.attack_eff
+    compareStats.find((s) => s.id === compareStatId) ?? STAT_BY_ID.attack_eff
   // ---- Actions per player for the compared statistic in the period ----
   const compareCounts = useMemo(() => {
     const counts = new Map<string, number>()
@@ -347,7 +348,7 @@ export default function ProgressionPanel() {
                 value={compareDef.id}
                 onChange={(e) => setCompareStatId(e.target.value)}
               >
-                {STATS.filter((s) => s.scope === 'both').map((s) => (
+                {compareStats.map((s) => (
                   <option key={s.id} value={s.id}>
                     {STAT_GROUP_LABELS[s.group]} · {s.label}
                   </option>

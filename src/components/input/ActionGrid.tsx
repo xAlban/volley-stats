@@ -9,11 +9,12 @@ import {
   DataType,
   DataTypeValues,
   NotionNotation,
-  NotionNotationValues,
   notionNotationLabels,
+  trackedQualities,
   LivePlayer,
 } from '@/types'
 import { getNotionColorFromStats } from '@/utils/colors'
+import RatingRulesDialog from '@/components/input/RatingRulesDialog'
 
 const actionTabs: { key: DataType; label: string }[] = [
   { key: DataTypeValues.ATTACK, label: 'ATT' },
@@ -22,13 +23,6 @@ const actionTabs: { key: DataType; label: string }[] = [
   { key: DataTypeValues.RECEP, label: 'REC' },
   { key: DataTypeValues.BLOCK, label: 'BLC' },
   { key: DataTypeValues.SET, label: 'SET' },
-]
-
-const qualities: NotionNotation[] = [
-  NotionNotationValues.DOUBLE_PLUS,
-  NotionNotationValues.PLUS,
-  NotionNotationValues.MINUS,
-  NotionNotationValues.SLASH,
 ]
 
 export default function ActionGrid() {
@@ -40,6 +34,8 @@ export default function ActionGrid() {
   const [lastTapped, setLastTapped] = useState<string | null>(null)
 
   const qualityLabels = notionNotationLabels[activeAction]
+  // ---- Only the qualities tracked for this skill get a button ----
+  const qualities = trackedQualities[activeAction]
 
   // ---- Build player list from court + bench ----
   const allPlayers: LivePlayer[] = useMemo(() => {
@@ -72,21 +68,24 @@ export default function ActionGrid() {
 
   return (
     <div className="space-y-3">
-      {/* ---- Action type tabs ---- */}
-      <div className="glass-inset flex gap-0.5 rounded-xl p-0.5">
-        {actionTabs.map(({ key, label }) => (
-          <button
-            key={key}
-            onClick={() => setActiveAction(key)}
-            className={`h-9 flex-1 rounded-[0.6rem] text-center text-xs font-semibold transition-colors ${
-              activeAction === key
-                ? 'glass text-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      {/* ---- Action type tabs + rating rules ---- */}
+      <div className="flex items-center gap-1">
+        <div className="glass-inset flex flex-1 gap-0.5 rounded-xl p-0.5">
+          {actionTabs.map(({ key, label }) => (
+            <button
+              key={key}
+              onClick={() => setActiveAction(key)}
+              className={`h-9 flex-1 rounded-[0.6rem] text-center text-xs font-semibold transition-colors ${
+                activeAction === key
+                  ? 'glass text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <RatingRulesDialog initialSkill={activeAction} />
       </div>
 
       {/* ---- Player x Quality matrix ---- */}

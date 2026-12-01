@@ -68,19 +68,46 @@ export function plusMinus(rows: NotionDataRow[]): number | null {
   return countQuality(plusRows, '++') - countQuality(rows, '/')
 }
 
-// ---- GPA weight mapping: ++ = 3, + = 2, - = 1, / = 0 ----
-const GPA_WEIGHTS: Record<NotionNotation, number> = {
-  '++': 3,
-  '+': 2,
-  '-': 1,
-  '/': 0,
+// ---- Weight of an error (/) in the balance: a bit worse than a - ----
+export const ERROR_WEIGHT = 1.5
+
+// ---- Tendency of one action: +1 positive (++ or +), -1 negative (-),
+//      -1.5 error (/). Fits every skill as tracked: block only holds kills
+//      (++), defense is + (attackable) / - (not attackable) ----
+export function actionTendency(row: NotionDataRow): number {
+  if (row.value === '++' || row.value === '+') return 1
+  return row.value === '/' ? -ERROR_WEIGHT : -1
 }
 
-// ---- Weighted GPA: weighted average across all actions ----
-export function weightedGPA(rows: NotionDataRow[]): number | null {
+// ---- Balance: weighted (positive - negative) / actions,
+//      from -150% (all errors) to +100% ----
+export function balance(rows: NotionDataRow[]): number | null {
   if (rows.length === 0) return null
-  const total = rows.reduce((sum, r) => sum + (GPA_WEIGHTS[r.value] ?? 0), 0)
-  return total / rows.length
+  return rows.reduce((sum, r) => sum + actionTendency(r), 0) / rows.length
+}
+
+// ---- Minimum actions before a player can be the best player ----
+export const MIN_ACTIONS_FOR_BEST = 30
+
+// ---- Player with the highest balance (enough actions only) ----
+export function bestPlayerByBalance(rows: NotionDataRow[]): string | null {
+  const byPlayer = new Map<string, NotionDataRow[]>()
+  for (const r of rows) {
+    const list = byPlayer.get(r.name) ?? []
+    list.push(r)
+    byPlayer.set(r.name, list)
+  }
+  let best: string | null = null
+  let bestBalance = -Infinity
+  for (const [player, list] of byPlayer) {
+    if (list.length < MIN_ACTIONS_FOR_BEST) continue
+    const b = balance(list)
+    if (b !== null && b > bestBalance) {
+      bestBalance = b
+      best = player
+    }
+  }
+  return best
 }
 
 // ---- Rotation analysis is based on the rotation reference (setter):
