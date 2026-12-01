@@ -20,28 +20,29 @@ export type StatGroup =
 
 export type StatUnit = 'pct' | 'signedPct' | 'rating' | 'count'
 
-export const STAT_GROUP_LABELS: Record<StatGroup, string> = {
-  attack: 'Attack',
-  serve: 'Serve',
-  reception: 'Reception',
-  defense: 'Defense',
-  block: 'Block',
-  set: 'Set',
-  overall: 'Overall',
-  team: 'Points',
-}
+// ---- Counted things, pluralised in the `stats.nouns` messages ----
+export type StatNoun =
+  | 'attacks'
+  | 'serves'
+  | 'receptions'
+  | 'digs'
+  | 'blocks'
+  | 'sets'
+  | 'actions'
+  | 'receivingRallies'
+  | 'servingRallies'
+  | 'rallies'
 
+// ---- Label and description: `stats.<id>.label` / `.description` messages ----
 interface StatBase {
   id: string
-  label: string
   group: StatGroup
   unit: StatUnit
   higherIsBetter: boolean
   // ---- Minimum actions/rallies in a match before the value counts ----
   minSample: number
-  // ---- Plural noun for the counted things ("attacks", "rallies") ----
-  noun: string
-  description: string
+  // ---- Counted things ("attacks", "rallies") ----
+  noun: StatNoun
   // ---- 'team' = needs rally data, only meaningful for the whole team ----
   scope: 'both' | 'team'
   signed?: boolean
@@ -83,13 +84,11 @@ export const STATS: StatDef[] = [
   // ---- Attack ----
   {
     id: 'attack_eff',
-    label: 'Attack efficiency',
     group: 'attack',
     unit: 'signedPct',
     higherIsBetter: true,
     minSample: 5,
     noun: 'attacks',
-    description: '(kills − errors) / attacks',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -98,13 +97,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'attack_kill',
-    label: 'Kill %',
     group: 'attack',
     unit: 'pct',
     higherIsBetter: true,
     minSample: 5,
     noun: 'attacks',
-    description: 'kills / attacks',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -113,13 +110,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'attack_error',
-    label: 'Attack error %',
     group: 'attack',
     unit: 'pct',
     higherIsBetter: false,
     minSample: 5,
     noun: 'attacks',
-    description: 'errors / attacks',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -129,13 +124,11 @@ export const STATS: StatDef[] = [
   // ---- Serve ----
   {
     id: 'serve_eff',
-    label: 'Serve efficiency',
     group: 'serve',
     unit: 'signedPct',
     higherIsBetter: true,
     minSample: 5,
     noun: 'serves',
-    description: '(aces − errors) / serves',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -144,13 +137,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'serve_ace',
-    label: 'Ace %',
     group: 'serve',
     unit: 'pct',
     higherIsBetter: true,
     minSample: 5,
     noun: 'serves',
-    description: 'aces / serves',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -159,13 +150,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'serve_error',
-    label: 'Serve error %',
     group: 'serve',
     unit: 'pct',
     higherIsBetter: false,
     minSample: 5,
     noun: 'serves',
-    description: 'errors / serves',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -175,13 +164,11 @@ export const STATS: StatDef[] = [
   // ---- Reception ----
   {
     id: 'rec_rating',
-    label: 'Pass rating',
     group: 'reception',
     unit: 'rating',
     higherIsBetter: true,
     minSample: 5,
     noun: 'receptions',
-    description: 'average on a 0–3 scale (++ 3, + 2, - 1, / 0)',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -190,13 +177,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'rec_positive',
-    label: 'Positive reception %',
     group: 'reception',
     unit: 'pct',
     higherIsBetter: true,
     minSample: 5,
     noun: 'receptions',
-    description: '(++ and +) / receptions',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -205,13 +190,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'rec_perfect',
-    label: 'Perfect reception %',
     group: 'reception',
     unit: 'pct',
     higherIsBetter: true,
     minSample: 5,
     noun: 'receptions',
-    description: '++ / receptions',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -220,13 +203,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'rec_error',
-    label: 'Reception error %',
     group: 'reception',
     unit: 'pct',
     higherIsBetter: false,
     minSample: 5,
     noun: 'receptions',
-    description: 'errors / receptions',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -236,14 +217,11 @@ export const STATS: StatDef[] = [
   // ---- Defense ----
   {
     id: 'def_positive',
-    label: 'Dig success %',
     group: 'defense',
     unit: 'pct',
     higherIsBetter: true,
     minSample: 4,
     noun: 'digs',
-    description:
-      'digs our team could attack / digs touched (older ++ count as success, / as fail)',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -253,13 +231,11 @@ export const STATS: StatDef[] = [
   // ---- Block (only kill blocks are tracked) ----
   {
     id: 'block_points',
-    label: 'Block points',
     group: 'block',
     unit: 'count',
     higherIsBetter: true,
     minSample: 0,
     noun: 'blocks',
-    description: 'kill blocks per match (depends on playing time)',
     scope: 'both',
     source: 'actions',
     kind: 'sum',
@@ -269,13 +245,11 @@ export const STATS: StatDef[] = [
   // ---- Set ----
   {
     id: 'set_positive',
-    label: 'Positive set %',
     group: 'set',
     unit: 'pct',
     higherIsBetter: true,
     minSample: 5,
     noun: 'sets',
-    description: '(++ and +) / sets',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -284,13 +258,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'set_error',
-    label: 'Set error %',
     group: 'set',
     unit: 'pct',
     higherIsBetter: false,
     minSample: 5,
     noun: 'sets',
-    description: 'errors / sets',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -300,14 +272,11 @@ export const STATS: StatDef[] = [
   // ---- Overall ----
   {
     id: 'balance',
-    label: 'Balance',
     group: 'overall',
     unit: 'signedPct',
     higherIsBetter: true,
     minSample: 10,
     noun: 'actions',
-    description:
-      '(positive − negative) / actions, all skills. ++ or + = +1, - = −1, / = −1.5',
     scope: 'both',
     source: 'actions',
     kind: 'mean',
@@ -316,14 +285,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'plus_minus',
-    label: '+/−',
     group: 'overall',
     unit: 'count',
     higherIsBetter: true,
     minSample: 0,
     noun: 'actions',
-    description:
-      'points won (++ on attack, serve, block) minus errors, per match',
     scope: 'both',
     signed: true,
     source: 'actions',
@@ -335,13 +301,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'errors',
-    label: 'Errors',
     group: 'overall',
     unit: 'count',
     higherIsBetter: false,
     minSample: 0,
     noun: 'actions',
-    description: 'errors (/) on any skill, per match',
     scope: 'both',
     source: 'actions',
     kind: 'sum',
@@ -351,13 +315,11 @@ export const STATS: StatDef[] = [
   // ---- Team (needs rally data: matches recorded with the rally log) ----
   {
     id: 'sideout',
-    label: 'Side-out %',
     group: 'team',
     unit: 'pct',
     higherIsBetter: true,
     minSample: 8,
-    noun: 'receiving rallies',
-    description: 'points won while receiving',
+    noun: 'receivingRallies',
     scope: 'team',
     source: 'rallies',
     kind: 'mean',
@@ -366,13 +328,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'breakpoint',
-    label: 'Break-point %',
     group: 'team',
     unit: 'pct',
     higherIsBetter: true,
     minSample: 8,
-    noun: 'serving rallies',
-    description: 'points won while serving',
+    noun: 'servingRallies',
     scope: 'team',
     source: 'rallies',
     kind: 'mean',
@@ -381,13 +341,11 @@ export const STATS: StatDef[] = [
   },
   {
     id: 'opp_errors',
-    label: 'Points from opponent errors',
     group: 'team',
     unit: 'count',
     higherIsBetter: true,
     minSample: 0,
     noun: 'rallies',
-    description: 'points added manually on the scoreboard for us',
     scope: 'team',
     source: 'rallies',
     kind: 'sum',
@@ -400,6 +358,13 @@ export const STAT_BY_ID: Record<string, StatDef> = Object.fromEntries(
   STATS.map((s) => [s.id, s]),
 )
 
+// ---- Basis of a value, turned into text by the UI (translated):
+//      quality breakdown, rallies won, or a points total ----
+export type StatDetail =
+  | { kind: 'quality'; counts: Record<NotionNotation, number>; n: number }
+  | { kind: 'rallies'; won: number; n: number }
+  | { kind: 'points'; total: number }
+
 // ---- Result of evaluating one statistic on a set of actions/rallies ----
 export interface StatResult {
   value: number | null
@@ -407,15 +372,19 @@ export interface StatResult {
   n: number
   // ---- Per-action scores (mean stats), kept for pooling / tests ----
   samples: number[]
-  // ---- Human readable basis, e.g. "7 ++ · 4 + · 2 - · 2 / of 15 attacks" ----
-  detail: string
+  detail: StatDetail
 }
 
 // ---- Quality breakdown of the counted actions ----
-function qualityDetail(rows: NotionDataRow[], noun: string): string {
-  const c: Record<NotionNotation, number> = { '++': 0, '+': 0, '-': 0, '/': 0 }
-  for (const r of rows) c[r.value]++
-  return `${c['++']} ++ · ${c['+']} + · ${c['-']} - · ${c['/']} / of ${rows.length} ${noun}`
+function qualityDetail(rows: NotionDataRow[]): StatDetail {
+  const counts: Record<NotionNotation, number> = {
+    '++': 0,
+    '+': 0,
+    '-': 0,
+    '/': 0,
+  }
+  for (const r of rows) counts[r.value]++
+  return { kind: 'quality', counts, n: rows.length }
 }
 
 export function evaluateStat(
@@ -424,19 +393,19 @@ export function evaluateStat(
   rallies: RallyRow[],
 ): StatResult {
   let samples: number[]
-  let detail: string
+  let detail: StatDetail
   if (def.source === 'actions') {
     const counted = rows.filter(def.filter)
     samples = counted.map(def.score)
-    detail = qualityDetail(counted, def.noun)
+    detail = qualityDetail(counted)
   } else {
     const counted = rallies.filter(def.filter)
     samples = counted.map(def.score)
     const won = counted.filter((r) => r.winner === 'team').length
     detail =
       def.kind === 'mean'
-        ? `${won} won of ${counted.length} ${def.noun}`
-        : `${samples.reduce((a, b) => a + b, 0)} points`
+        ? { kind: 'rallies', won, n: counted.length }
+        : { kind: 'points', total: samples.reduce((a, b) => a + b, 0) }
   }
   const n = samples.length
   const total = samples.reduce((a, b) => a + b, 0)
@@ -485,20 +454,5 @@ export function formatStatValue(def: StatDef, v: number | null): string {
       const r = Math.round(v * 10) / 10
       return def.signed && r > 0 ? `+${r}` : `${r}`
     }
-  }
-}
-
-// ---- Difference formatting: percentage points for rates ----
-export function formatStatDelta(def: StatDef, d: number): string {
-  const sign = d > 0 ? '+' : d < 0 ? '−' : '±'
-  const a = Math.abs(d)
-  switch (def.unit) {
-    case 'pct':
-    case 'signedPct':
-      return `${sign}${Math.round(a * 100)} pts`
-    case 'rating':
-      return `${sign}${a.toFixed(2)}`
-    case 'count':
-      return `${sign}${(Math.round(a * 10) / 10).toString()} /match`
   }
 }

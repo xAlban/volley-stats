@@ -1,14 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { BookOpen } from 'lucide-react'
-import {
-  DataType,
-  DataTypeValues,
-  NotionNotation,
-  notionNotationLabels,
-  ratingRules,
-} from '@/types'
+import { DataType, DataTypeValues, trackedQualities } from '@/types'
+import { QUALITY_KEY, SKILL_KEY } from '@/i18n/keys'
 import { getNotionColorFromStats } from '@/utils/colors'
 import {
   Dialog,
@@ -21,16 +17,17 @@ import {
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-const skills: { key: DataType; label: string }[] = [
-  { key: DataTypeValues.ATTACK, label: 'Attack' },
-  { key: DataTypeValues.SERVE, label: 'Serve' },
-  { key: DataTypeValues.DEFENSE, label: 'Defense' },
-  { key: DataTypeValues.RECEP, label: 'Reception' },
-  { key: DataTypeValues.BLOCK, label: 'Block' },
-  { key: DataTypeValues.SET, label: 'Set' },
+const skills: DataType[] = [
+  DataTypeValues.ATTACK,
+  DataTypeValues.SERVE,
+  DataTypeValues.DEFENSE,
+  DataTypeValues.RECEP,
+  DataTypeValues.BLOCK,
+  DataTypeValues.SET,
 ]
 
-const order: NotionNotation[] = ['++', '+', '-', '/']
+// ---- Skills whose rules start with a short reminder ----
+const withIntro: DataType[] = [DataTypeValues.SERVE, DataTypeValues.DEFENSE]
 
 interface RatingRulesDialogProps {
   // ---- Skill shown when the dialog opens (the active grid tab) ----
@@ -41,8 +38,12 @@ interface RatingRulesDialogProps {
 export default function RatingRulesDialog({
   initialSkill,
 }: RatingRulesDialogProps) {
+  const t = useTranslations('ratingRules')
+  const ta = useTranslations('actionGrid')
+  const tsk = useTranslations('skills')
+  const tq = useTranslations('quality')
   const [skill, setSkill] = useState<DataType>(initialSkill)
-  const { intro, rules } = ratingRules[skill]
+  const skillKey = SKILL_KEY[skill]
 
   return (
     <Dialog
@@ -54,24 +55,21 @@ export default function RatingRulesDialog({
           variant="ghost"
           size="icon"
           className="size-9 shrink-0"
-          aria-label="Rating rules"
-          title="Rating rules"
+          aria-label={ta('rulesLabel')}
+          title={ta('rulesLabel')}
         >
           <BookOpen className="size-4" />
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Rating rules</DialogTitle>
-          <DialogDescription>
-            Rate by what happens on the next touch, not by how the action
-            looked.
-          </DialogDescription>
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
 
         {/* ---- Skill selector ---- */}
         <div className="glass-inset flex flex-wrap gap-0.5 rounded-xl p-0.5">
-          {skills.map(({ key, label }) => (
+          {skills.map((key) => (
             <button
               key={key}
               type="button"
@@ -83,36 +81,42 @@ export default function RatingRulesDialog({
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              {label}
+              {tsk(SKILL_KEY[key])}
             </button>
           ))}
         </div>
 
-        {intro && <p className="text-sm text-muted-foreground">{intro}</p>}
+        {withIntro.includes(skill) && (
+          <p className="text-sm text-muted-foreground">
+            {t(`${skillKey as 'serve' | 'defense'}.intro`)}
+          </p>
+        )}
 
         {/* ---- One line per tracked quality ---- */}
         <ul className="space-y-2">
-          {order
-            .filter((q) => rules[q])
-            .map((q) => (
-              <li key={q} className="flex items-start gap-3">
-                <span
-                  className="flex h-7 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white"
-                  style={{
-                    backgroundColor: getNotionColorFromStats(skill, q),
-                    textShadow: '0 1px 2px rgba(0,0,0,0.3)',
-                  }}
-                >
-                  {q}
-                </span>
-                <div className="text-sm">
-                  <div className="font-medium">
-                    {notionNotationLabels[skill][q]}
-                  </div>
-                  <div className="text-muted-foreground">{rules[q]}</div>
+          {trackedQualities[skill].map((q) => (
+            <li key={q} className="flex items-start gap-3">
+              <span
+                className="flex h-7 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white"
+                style={{
+                  backgroundColor: getNotionColorFromStats(skill, q),
+                  textShadow: '0 1px 2px rgba(0,0,0,0.3)',
+                }}
+              >
+                {q}
+              </span>
+              <div className="text-sm">
+                <div className="font-medium">
+                  {tq(`${skillKey}.${QUALITY_KEY[q]}`)}
                 </div>
-              </li>
-            ))}
+                <div className="text-muted-foreground">
+                  {t(
+                    `${skillKey}.${QUALITY_KEY[q]}` as Parameters<typeof t>[0],
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
         </ul>
       </DialogContent>
     </Dialog>

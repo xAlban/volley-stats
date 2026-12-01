@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import {
   Tooltip,
   TooltipContent,
@@ -56,6 +57,7 @@ export default function MetricCard({
   description,
   thresholds,
 }: MetricCardProps) {
+  const t = useTranslations('common')
   return (
     <div className="glass-inset min-w-0 rounded-xl px-2.5 py-2">
       <div className="flex items-center gap-1">
@@ -65,7 +67,7 @@ export default function MetricCard({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label={`About ${label}`}
+                aria-label={t('about', { label })}
                 className="text-muted-foreground/60 hover:text-muted-foreground"
               >
                 <Info className="h-3 w-3" />
@@ -85,7 +87,7 @@ export default function MetricCard({
             : 'text-muted-foreground',
         )}
       >
-        {value !== null ? formatValue(value, format) : 'N/A'}
+        {value !== null ? formatValue(value, format) : t('notAvailable')}
       </p>
     </div>
   )

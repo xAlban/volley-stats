@@ -2,9 +2,8 @@ import { MatchMeta, NotionDataRow, RallyRow } from '@/types'
 import {
   STATS,
   StatDef,
+  StatDetail,
   evaluateStat,
-  formatStatDelta,
-  formatStatValue,
   meanVar,
   zScore,
 } from '@/utils/statCatalog'
@@ -55,10 +54,11 @@ export interface SeriesPoint {
   axisLabel: string
   date: string
   opponent: string
-  result: string | null
+  // ---- Sets won / lost (worded by the UI) ----
+  result: { won: number; lost: number } | null
   value: number | null
   n: number
-  detail: string
+  detail: StatDetail
   // ---- Enough actions for this value to count ----
   enough: boolean
   // ---- Pooled average of the last up-to-3 counted matches ----
@@ -92,9 +92,9 @@ function axisLabel(date: string): string {
   return `${d}/${m}`
 }
 
-function resultLabel(m: MatchMeta): string | null {
+function matchResult(m: MatchMeta): { won: number; lost: number } | null {
   if (m.setsWon === null || m.setsLost === null) return null
-  return `${m.setsWon}-${m.setsLost} ${m.setsWon > m.setsLost ? 'W' : 'L'}`
+  return { won: m.setsWon, lost: m.setsLost }
 }
 
 // ---- Build the per-match series for one statistic ----
@@ -135,7 +135,7 @@ export function buildSeries(
       axisLabel: axisLabel(m.matchDate),
       date: m.matchDate,
       opponent: m.opponentName,
-      result: resultLabel(m),
+      result: matchResult(m),
       value: perMatch[i].n > 0 ? perMatch[i].value : null,
       n: perMatch[i].n,
       detail: perMatch[i].detail,
@@ -224,15 +224,30 @@ function computeTrend(
   }
 }
 
-// ---- Training focus ----
-export interface Insight {
-  statId: string
-  kind: 'trend' | 'vsTeam'
+// ---- Training focus: numbers only, worded by the UI ----
+interface InsightBase {
+  def: StatDef
   good: boolean
   z: number
-  title: string
-  text: string
 }
+
+export interface TrendInsight extends InsightBase {
+  kind: 'trend'
+  previous: number
+  recent: number
+  delta: number
+  nRecent: number
+  nPrevious: number
+}
+
+export interface VsTeamInsight extends InsightBase {
+  kind: 'vsTeam'
+  mine: number
+  team: number
+  n: number
+}
+
+export type Insight = TrendInsight | VsTeamInsight
 
 // ---- Rule-based, transparent insights: significant trends, and (player
 //      scope) significant gaps vs the rest of the team over the period ----
@@ -250,12 +265,15 @@ export function trainingInsights(params: {
     const t = s.trend
     if (!t || !t.significant || t.z === null) continue
     insights.push({
-      statId: s.def.id,
+      def: s.def,
       kind: 'trend',
       good: t.direction === 'better',
       z: Math.abs(t.z),
-      title: `${s.def.label}: getting ${t.direction === 'better' ? 'better' : 'worse'}`,
-      text: `${formatStatValue(s.def, t.previous)} → ${formatStatValue(s.def, t.recent)} (${formatStatDelta(s.def, t.delta)}), last 3 matches vs 3 before · ${t.nRecent} / ${t.nPrevious} ${s.def.noun}`,
+      previous: t.previous,
+      recent: t.recent,
+      delta: t.delta,
+      nRecent: t.nRecent,
+      nPrevious: t.nPrevious,
     })
   }
 
@@ -273,12 +291,13 @@ export function trainingInsights(params: {
       const o = meanVar(others).mean
       const better = def.higherIsBetter ? m > o : m < o
       insights.push({
-        statId: def.id,
+        def,
         kind: 'vsTeam',
         good: better,
         z: Math.abs(z),
-        title: `${def.label}: ${better ? 'better' : 'worse'} than team`,
-        text: `${formatStatValue(def, m)} vs team ${formatStatValue(def, o)} (${formatStatDelta(def, m - o)}) · ${mine.length} ${def.noun}`,
+        mine: m,
+        team: o,
+        n: mine.length,
       })
     }
   }

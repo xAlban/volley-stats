@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslations } from 'next-intl'
 import { RootState } from '@/store/store'
 import {
   setUserTeams,
@@ -22,6 +23,7 @@ import { bestPlayerByBalance } from '@/utils/metrics'
 
 export default function HomeSection() {
   const dispatch = useDispatch()
+  const t = useTranslations('sections.home')
   const { supabaseRows, userTeams } = useSelector(
     (state: RootState) => state.volley,
   )
@@ -67,19 +69,19 @@ export default function HomeSection() {
 
   return (
     <div className="flex-1 overflow-y-auto p-4 md:p-6">
-      <PageHeader title="Home" description="Your teams at a glance." />
+      <PageHeader title={t('title')} description={t('description')} />
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading data...</p>
+        <p className="text-sm text-muted-foreground">{t('loading')}</p>
       ) : teamOverviews.length === 0 ? (
         <div className="glass rounded-2xl">
           <EmptyState
             icon={<Users />}
-            title="You are not part of any team yet"
-            description="Create a team or join one with an invite code to start tracking stats."
+            title={t('noTeamTitle')}
+            description={t('noTeamDescription')}
             action={
               <Button onClick={() => dispatch(setCurrentSection('team'))}>
-                Get started
+                {t('getStarted')}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             }
@@ -87,7 +89,7 @@ export default function HomeSection() {
         </div>
       ) : (
         <section>
-          <h2 className="mb-3 text-sm font-semibold">Your teams</h2>
+          <h2 className="mb-3 text-sm font-semibold">{t('yourTeams')}</h2>
           {/* ---- Team cards grid: add new cards here ---- */}
           <div className="grid grid-cols-1 gap-3 md:gap-4 xl:grid-cols-2 2xl:grid-cols-3">
             {teamOverviews.map((team) => {
@@ -108,30 +110,32 @@ export default function HomeSection() {
                       {team.name}
                     </h3>
                     <span className="text-xs text-muted-foreground capitalize">
-                      {team.role}
+                      {t(`role.${team.role}`)}
                     </span>
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     <HomeStat
                       icon={<Trophy />}
                       value={team.matchCount}
-                      label="matches"
+                      label={t('matches', { count: team.matchCount })}
                     />
                     <HomeStat
                       icon={<Users />}
                       value={team.playerCount}
-                      label="players"
+                      label={t('players', { count: team.playerCount })}
                     />
                     <HomeStat
                       icon={<BarChart3 />}
                       value={team.statsCount}
-                      label="actions"
+                      label={t('actions', { count: team.statsCount })}
                     />
                   </div>
                   {mvp && (
                     <div className="mt-3 flex items-center gap-1.5 text-sm">
                       <Star className="h-3.5 w-3.5 text-warning" />
-                      <span className="font-medium">MVP: {mvp}</span>
+                      <span className="font-medium">
+                        {t('mvp', { name: mvp })}
+                      </span>
                     </div>
                   )}
                 </div>

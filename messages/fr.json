@@ -1,0 +1,732 @@
+{
+  "actionGrid": {
+    "rulesLabel": "Règles de notation"
+  },
+  "app": {
+    "description": "Analyse de statistiques de volley-ball"
+  },
+  "auth": {
+    "email": "E-mail",
+    "emailPlaceholder": "vous@exemple.com",
+    "password": "Mot de passe",
+    "or": "ou",
+    "google": "Continuer avec Google",
+    "login": {
+      "title": "Connexion",
+      "description": "Connectez-vous à votre compte Volley Stats",
+      "submitting": "Connexion...",
+      "submit": "Se connecter",
+      "noAccount": "Pas encore de compte ? Inscrivez-vous",
+      "forgot": "Mot de passe oublié ?"
+    },
+    "signup": {
+      "title": "Créer un compte",
+      "description": "Inscrivez-vous à Volley Stats",
+      "username": "Nom d'utilisateur",
+      "usernamePlaceholder": "Votre nom affiché",
+      "confirmPassword": "Confirmer le mot de passe",
+      "submitting": "Création du compte...",
+      "submit": "Créer le compte",
+      "haveAccount": "Déjà un compte ? Connectez-vous"
+    },
+    "forgot": {
+      "title": "Réinitialiser le mot de passe",
+      "description": "Saisissez votre e-mail pour recevoir un lien de réinitialisation",
+      "sent": "Consultez vos e-mails : un lien de réinitialisation vous a été envoyé.",
+      "submitting": "Envoi...",
+      "submit": "Envoyer le lien",
+      "back": "Retour à la connexion"
+    }
+  },
+  "common": {
+    "loading": "Chargement...",
+    "refresh": "Actualiser",
+    "all": "Tous",
+    "clear": "Effacer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "notAvailable": "N/D",
+    "noDataTitle": "Pas encore de données",
+    "noDataDescription": "Cliquez sur Actualiser dans les filtres pour charger vos statistiques.",
+    "filters": "Filtres",
+    "about": "À propos : {label}",
+    "fetchError": "Échec du chargement des données"
+  },
+  "createJoin": {
+    "title": "Ajouter une équipe",
+    "description": "Créez une nouvelle équipe ou rejoignez-en une"
+  },
+  "filters": {
+    "match": "Match",
+    "allMatches": "Tous les matchs",
+    "players": "Joueurs",
+    "teams": "Équipes"
+  },
+  "language": {
+    "label": "Langue",
+    "auto": "Automatique (langue du navigateur)",
+    "saveError": "Impossible d'enregistrer la langue"
+  },
+  "lineup": {
+    "serveFirst": "Votre équipe sert en premier ?",
+    "yes": "OUI",
+    "no": "NON",
+    "help": "Touchez un poste, puis un joueur. Touchez à nouveau le poste sélectionné pour le vider. Le libéro ne fait pas partie de la composition : il entre automatiquement en arrière.",
+    "back": "Reculer",
+    "startsIn": "Commence en {rotation}",
+    "rotateLineup": "Tourner la composition",
+    "rotate": "Tourner",
+    "referenceBadge": "P",
+    "assignTo": "Placer en P{position}",
+    "referenceTitle": "Référence de rotation",
+    "referenceChoose": "Pas de passeur unique dans la composition : choisissez le joueur de référence des rotations (R1 = ce joueur en P1).",
+    "referenceAuto": "Les rotations sont basées sur le passeur (R1 = passeur en P1). Touchez un autre joueur pour changer.",
+    "libero": "Libéro",
+    "liberoMax": "(max {max}, pour ce set)",
+    "noBenchLeft": "Plus aucun joueur sur le banc.",
+    "rosterLibero": " (L effectif)",
+    "liberoReplaces": "Le libéro remplace",
+    "assignFirst": "Placez d'abord la composition.",
+    "noTarget": "Aucun joueur sélectionné : le libéro n'entrera pas automatiquement.",
+    "error": {
+      "fillAll": "Remplissez les 6 postes",
+      "liberoInLineup": "Un libéro ne peut pas être dans la composition de départ",
+      "maxLiberos": "{max} libéros maximum",
+      "chooseReference": "Choisissez la référence de rotation (passeur)"
+    }
+  },
+  "live": {
+    "bench": "Banc",
+    "subs": "Remplacements : {used}/{max}",
+    "noBench": "Aucun joueur sur le banc",
+    "substituteLabel": "Faire entrer {name}",
+    "subTitle": "Remplacement P{position}",
+    "subTitlePlayer": "Remplacement P{position} — {name}",
+    "subDescription": "Remplacements utilisés : {used}/{max}. Les changements de libéro ne comptent pas.",
+    "noBenchSheet": "Aucun joueur sur le banc.",
+    "sub": "Remplaçant",
+    "backFromLibero": "Retour à la place du libéro",
+    "libero": "Libéro",
+    "subReason": {
+      "onlyReplaced": "Seulement le joueur remplacé",
+      "liberoOnCourt": "Libéro déjà sur le terrain",
+      "frontRow": "Zone avant",
+      "cannotServe": "Ne peut pas servir",
+      "replacedByLibero": "Remplacé par le libéro",
+      "noSubsLeft": "Plus de remplacement"
+    },
+    "rotation": "Rotation : R{position}",
+    "toggleServing": "Changer l'équipe au service",
+    "serving": "Au service",
+    "receiving": "En réception",
+    "rotate": "Tourner (correction manuelle)",
+    "substituteAt": "Remplacement en P{position}",
+    "liberoSuffix": " (L)",
+    "liberoFor": "à la place de {name}",
+    "empty": "Vide",
+    "home": "Domicile",
+    "opponent": "Adversaire",
+    "opponentShort": "ADV",
+    "live": "EN DIRECT",
+    "set": "SET {number}",
+    "sets": "SETS : {count}",
+    "teamPoint": "Point pour {team}",
+    "opponentPoint": "Point pour {team}",
+    "editScore": "Modifier le score",
+    "setsScore": "Sets : {won} - {lost}",
+    "removePoint": "Retirer un point",
+    "addPoint": "Ajouter un point",
+    "history": "Historique ({count})",
+    "historyEmpty": "Touchez la grille pour enregistrer des actions",
+    "matchOver": "MATCH TERMINÉ",
+    "undo": "Annuler",
+    "end": "Terminer",
+    "discardConfirm": "Abandonner {actions, plural, one {# action} other {# actions}} et {points, plural, one {# point} other {# points}} ?",
+    "discard": "Abandonner",
+    "currentRotation": "Rotation en cours",
+    "submit": "Tout envoyer ({count, plural, one {# action} other {# actions}})",
+    "setLineupTitle": "Composition du set {number}",
+    "setEnded": "Set {number} terminé {team}-{opponent}. ",
+    "setLineupDescription": "Confirmez la composition de départ du prochain set.",
+    "undoLastPoint": "Annuler le dernier point",
+    "startSet": "Commencer le set {number}",
+    "saveAction": "Enregistrer l'action",
+    "editAction": "Modifier l'action",
+    "deleteAction": "Supprimer l'action"
+  },
+  "matches": {
+    "confirmDelete": "Supprimer ce match et toutes ses actions ?",
+    "title": "Matchs ({count})",
+    "description": "Réaffectez, archivez (masqué des stats, restaurable) ou supprimez des matchs.",
+    "empty": "Aucun match pour l'instant. Créez-en un depuis la section Saisie.",
+    "opponent": "Adversaire",
+    "matchDate": "Date du match",
+    "actions": "· {count, plural, one {# action} other {# actions}}",
+    "legacyTitle": "Enregistré avant les rotations basées sur le passeur : compté dans les stats joueurs, pas dans l'analyse par rotation",
+    "legacy": "Ancien",
+    "editTitle": "Modifier l'adversaire et la date",
+    "editLabel": "Modifier le match",
+    "reassignLabel": "Réaffecter le match à une équipe",
+    "archiveTitle": "Archiver : masquer des statistiques",
+    "archiveLabel": "Archiver le match",
+    "deleteLabel": "Supprimer le match",
+    "archived": "Archivés ({count})",
+    "unarchive": "Désarchiver"
+  },
+  "members": {
+    "roleUpdated": "Rôle mis à jour",
+    "left": "Vous avez quitté l'équipe",
+    "title": "Membres ({count})",
+    "description": "Membres de l'équipe et leurs rôles",
+    "you": "(vous)",
+    "role": {
+      "admin": "admin",
+      "member": "membre"
+    },
+    "demote": "Rétrograder",
+    "promote": "Promouvoir",
+    "leave": "Quitter l'équipe"
+  },
+  "metrics": {
+    "atkEff": {
+      "label": "Eff. att.",
+      "description": "(Points − Fautes) / Total des attaques"
+    },
+    "kill": {
+      "label": "% points att.",
+      "description": "Attaques gagnantes / Total des attaques"
+    },
+    "recPos": {
+      "label": "Réc. pos.",
+      "description": "(Parfaites + Bonnes) / Total des réceptions"
+    },
+    "recPerf": {
+      "label": "Réc. parf.",
+      "description": "Réceptions parfaites / Total des réceptions"
+    },
+    "srvEff": {
+      "label": "Eff. serv.",
+      "description": "(Aces − Fautes) / Total des services"
+    },
+    "plusMinus": {
+      "label": "+/−",
+      "description": "Points marqués (++ en attaque, service, contre) moins les fautes (/) sur tous les gestes"
+    },
+    "balance": {
+      "label": "Bilan",
+      "description": "(Positives − Négatives) / Total des actions, tous gestes. ++ ou + = +1, − = −1, faute / = −1,5"
+    }
+  },
+  "nav": {
+    "home": "Accueil",
+    "team": "Équipe",
+    "charts": "Graphiques",
+    "analysis": "Analyse",
+    "input": "Saisie",
+    "profile": "Profil"
+  },
+  "positions": {
+    "placeholder": "Poste",
+    "OH": {
+      "short": "R4",
+      "name": "Réceptionneur-attaquant"
+    },
+    "MB": {
+      "short": "C",
+      "name": "Central"
+    },
+    "S": {
+      "short": "P",
+      "name": "Passeur"
+    },
+    "OP": {
+      "short": "Pt",
+      "name": "Pointu"
+    },
+    "L": {
+      "short": "L",
+      "name": "Libéro"
+    },
+    "DS": {
+      "short": "SD",
+      "name": "Spécialiste défensif"
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "description": "Votre compte, apparence, langue et sécurité.",
+    "loading": "Chargement du profil...",
+    "updated": "Profil mis à jour",
+    "teamCreated": "Équipe créée",
+    "teamJoined": "Équipe rejointe",
+    "passwordUpdated": "Mot de passe mis à jour",
+    "username": "Nom d'utilisateur",
+    "appearanceTitle": "Apparence",
+    "appearanceDescription": "Choisissez un thème clair ou sombre, ou suivez votre système.",
+    "languageTitle": "Langue",
+    "languageDescription": "Choisissez la langue de l'application. Automatique suit la langue du navigateur.",
+    "teamsTitle": "Équipes",
+    "teamsCount": "Vous faites partie de {count, plural, one {# équipe} other {# équipes}}",
+    "manageTeams": "Gérer les équipes",
+    "getStartedTitle": "Commencer",
+    "getStartedDescription": "Créez une équipe ou rejoignez-en une avec un code d'invitation",
+    "createTeam": "Créer une équipe",
+    "teamNamePlaceholder": "Nom de l'équipe",
+    "createTeamButton": "Créer l'équipe",
+    "joinTeam": "Rejoindre une équipe",
+    "inviteCodePlaceholder": "Code d'invitation",
+    "joinTeamButton": "Rejoindre l'équipe",
+    "passwordTitle": "Changer le mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le nouveau mot de passe",
+    "updatePassword": "Mettre à jour le mot de passe",
+    "logout": "Se déconnecter"
+  },
+  "progression": {
+    "focus": {
+      "title": "Axes de travail",
+      "descriptionPlayer": "Évolutions nettes sur les derniers matchs et écarts nets avec le reste de l'équipe (confiance ≥ 90 %, assez d'actions). Toutes les statistiques sont vérifiées, pas seulement celles sélectionnées.",
+      "descriptionTeam": "Évolutions nettes sur les derniers matchs (confiance ≥ 90 %, assez d'actions). Toutes les statistiques sont vérifiées, pas seulement celles sélectionnées.",
+      "strengths": "Points forts",
+      "workOn": "À travailler",
+      "emptyConcerns": "Rien ne ressort : les écarts restent dans la variation normale d'un match à l'autre.",
+      "emptyStrengths": "Pas encore de progrès ou d'avantage net.",
+      "trendBetter": "{label} : en progrès",
+      "trendWorse": "{label} : en baisse",
+      "trendText": "{previous} → {recent} ({delta}), 3 derniers matchs vs les 3 précédents · {nRecent} / {nPrevious}",
+      "teamBetter": "{label} : meilleur que l'équipe",
+      "teamWorse": "{label} : moins bon que l'équipe",
+      "teamText": "{mine} vs équipe {team} ({delta}) · {n}"
+    },
+    "trend": {
+      "notEnough": "Pas assez de données",
+      "notEnoughTitle": "Il faut au moins 4 matchs avec assez d'actions",
+      "stable": "Stable",
+      "title": "3 derniers matchs vs les 3 précédents ({nRecent} / {nPrevious})",
+      "matches": "{count, plural, one {# match} other {# matchs}}",
+      "withinVariation": " · l'écart de {delta} reste dans la variation normale"
+    },
+    "series": {
+      "noData": "Pas de données",
+      "lowSample": "Échantillon faible (moins de {min} {noun}) : non compté dans les moyennes",
+      "rolling": "Moyenne sur 3 matchs : {value}",
+      "latest": "Dernier",
+      "average": "Moyenne",
+      "noneRecorded": "Aucune donnée sur cette période.",
+      "result": "{won}-{lost} {outcome, select, win {V} other {D}}"
+    },
+    "compare": {
+      "title": "{label} : comparaison des joueurs",
+      "description": "{description}. Les points creux ont moins de {min} {noun} et ne sont pas reliés.",
+      "avg": "moy. {value} · {count}",
+      "noneCounted": "aucune donnée comptée",
+      "low": ", faible"
+    },
+    "panel": {
+      "noMatchesTitle": "Aucun match à afficher pour l'instant",
+      "noMatchesDescription": "Enregistrez ou importez des matchs pour voir l'évolution des statistiques.",
+      "team": "Équipe",
+      "view": "Vue",
+      "viewStats": "Statistiques",
+      "viewCompare": "Comparer des joueurs",
+      "who": "Qui",
+      "wholeTeam": "Toute l'équipe",
+      "playerOption": "{name} · {count, plural, one {# action} other {# actions}}",
+      "statistic": "Statistique",
+      "period": "Période",
+      "last5": "5 derniers",
+      "last10": "10 derniers",
+      "all": "Tous",
+      "rolling": "Moyenne sur 3 matchs",
+      "selected": "{count}/{max} sélectionnées. Points creux : trop peu d'actions dans ce match, non comptés dans les moyennes ni les tendances.",
+      "teamOnly": " Les statistiques d'équipe (side-out, break) n'existent que pour les matchs enregistrés avec le suivi des points.",
+      "players": "Joueurs",
+      "lowMatches": "Seulement {count, plural, one {# match} other {# matchs}} sur cette période : il en faut au moins 4 pour les tendances.",
+      "pickStatsTitle": "Choisissez des statistiques à afficher",
+      "pickStatsDescription": "Activez les statistiques ci-dessus pour voir leur évolution.",
+      "pickPlayersTitle": "Choisissez des joueurs à comparer",
+      "pickPlayersDescription": "Sélectionnez jusqu'à {max} joueurs ci-dessus."
+    }
+  },
+  "quality": {
+    "attack": {
+      "pp": "Point",
+      "p": "Bonne",
+      "m": "Trop facile",
+      "err": "Faute"
+    },
+    "serve": {
+      "pp": "Ace",
+      "p": "Bon",
+      "m": "Trop facile",
+      "err": "Faute"
+    },
+    "defense": {
+      "pp": "Parfaite",
+      "p": "Attaquable",
+      "m": "Non attaquable",
+      "err": "Faute"
+    },
+    "reception": {
+      "pp": "Parfaite",
+      "p": "Bonne",
+      "m": "Mauvaise",
+      "err": "Faute"
+    },
+    "block": {
+      "pp": "Point",
+      "p": "Touché",
+      "m": "Mauvais",
+      "err": "Faute"
+    },
+    "set": {
+      "pp": "Parfaite",
+      "p": "Bonne",
+      "m": "Mauvaise",
+      "err": "Faute"
+    }
+  },
+  "ratingRules": {
+    "title": "Règles de notation",
+    "description": "Notez selon ce qui se passe à la touche suivante, pas selon l'allure du geste.",
+    "reception": {
+      "pp": "Le passeur peut jouer toutes les options, central compris, en un pas maximum",
+      "p": "Le passeur peut servir au moins 2 attaquants, mais pas le central",
+      "m": "Seulement une balle haute sur un attaquant, un autre joueur doit faire la passe, ou balle renvoyée facile",
+      "err": "Ace, ou ballon renvoyé directement attaqué par l'adversaire"
+    },
+    "serve": {
+      "intro": "Miroir de la réception adverse",
+      "pp": "Ace, ou réception injouable pour l'adversaire",
+      "p": "La réception adverse serait notée - (balle haute seulement ou renvoi facile)",
+      "m": "La réception adverse serait notée + ou ++",
+      "err": "Faute de service"
+    },
+    "attack": {
+      "pp": "Point, block-out compris",
+      "p": "L'adversaire défend mais ne peut pas attaquer vite (balle haute ou renvoi facile)",
+      "m": "L'adversaire défend et attaque normalement, ou nous sommes contrés et couvrons",
+      "err": "Dehors, filet, faute, ou contré pour un point"
+    },
+    "defense": {
+      "intro": "Ne notez que si le joueur touche le ballon",
+      "p": "Après la défense, notre équipe peut attaquer (une balle haute compte)",
+      "m": "Touché, mais aucune attaque possible (ballon mort ou renvoi facile)"
+    },
+    "block": {
+      "pp": "Contre qui marque le point"
+    },
+    "set": {
+      "pp": "L'attaquant fait face à 1 contreur ou aucun",
+      "p": "L'attaquant peut frapper fort face à un contre formé",
+      "m": "L'attaquant doit s'adapter (feinte, balle placée)",
+      "err": "Faute de manipulation ou passe inattaquable"
+    }
+  },
+  "roster": {
+    "nameRequired": "Nom du joueur requis",
+    "added": "Joueur ajouté",
+    "deactivated": "Joueur désactivé",
+    "activated": "Joueur activé",
+    "removed": "Joueur retiré",
+    "addTitle": "Ajouter un joueur",
+    "namePlaceholder": "Nom du joueur",
+    "libero": "Libéro",
+    "activeTitle": "Joueurs actifs ({count})",
+    "activeDescription": "Joueurs disponibles pour le suivi des matchs",
+    "noActive": "Aucun joueur actif.",
+    "addAbove": " Ajoutez des joueurs ci-dessus.",
+    "inactiveTitle": "Joueurs inactifs ({count})",
+    "activate": "Activer le joueur",
+    "remove": "Retirer le joueur",
+    "editDetails": "Modifier le joueur",
+    "deactivate": "Désactiver le joueur",
+    "addButton": "Ajouter le joueur"
+  },
+  "rotationAnalysis": {
+    "sideOut": "Side-out",
+    "setterBadge": "P",
+    "liberoSuffix": " (L)",
+    "rallies": "{count, plural, one {# échange} other {# échanges}}",
+    "noDataTitle": "Pas de données de rotation pour cette sélection",
+    "noDataDescription": "Les anciens matchs (enregistrés avant le suivi des rotations par le passeur) ne sont pas inclus ici, mais comptent toujours dans les stats des joueurs.",
+    "legacy": "{count, plural, one {# action} other {# actions}} d'anciens matchs ne sont pas incluses dans l'analyse par rotation.",
+    "lineupTitle": "Composition par rotation",
+    "lineupDescription": "Qui était où dans chaque rotation (R1 = passeur en P1). Plusieurs noms sur un poste indiquent la part des échanges joués par chacun.",
+    "breakdownTitle": "Détail par rotation",
+    "breakdownDescription": "Points marqués, fautes et qualité d'attaque par rotation du passeur (joueurs sélectionnés).",
+    "colRotation": "Rot.",
+    "colActions": "Actions",
+    "colPoints": "Points",
+    "colErrors": "Fautes",
+    "colAtkEff": "Eff. att.",
+    "colKill": "% pts att.",
+    "soBpTitle": "Side-out et break",
+    "soBpAbout": "À propos du side-out et du break",
+    "soBpHelp": "Side-out = points gagnés en réception. Break = points gagnés au service. Calculé sur tous les points joués, y compris ceux ajoutés manuellement au tableau de marque.",
+    "breakPoint": "Break",
+    "manual": "Points manuels : {team} pour nous, {opponent} pour l'adversaire",
+    "colSideOut": "Side-out",
+    "colBreakPoint": "Break"
+  },
+  "rotationName": {
+    "short": "R{number}"
+  },
+  "sections": {
+    "charts": {
+      "title": "Graphiques",
+      "description": "Qualité des actions par joueur en attaque, défense, service, réception et contre."
+    },
+    "analysis": {
+      "title": "Analyse",
+      "description": "Progression dans le temps, efficacité par joueur et par rotation du passeur.",
+      "tabProgression": "Progression",
+      "tabPlayers": "Par joueur",
+      "tabRotation": "Par rotation"
+    },
+    "home": {
+      "title": "Accueil",
+      "description": "Vos équipes en un coup d'œil.",
+      "loading": "Chargement des données...",
+      "noTeamTitle": "Vous ne faites encore partie d'aucune équipe",
+      "noTeamDescription": "Créez une équipe ou rejoignez-en une avec un code d'invitation pour commencer à suivre les stats.",
+      "getStarted": "Commencer",
+      "yourTeams": "Vos équipes",
+      "matches": "{count, plural, one {match} other {matchs}}",
+      "players": "{count, plural, one {joueur} other {joueurs}}",
+      "actions": "{count, plural, one {action} other {actions}}",
+      "mvp": "MVP : {name}",
+      "role": {
+        "admin": "admin",
+        "member": "membre"
+      }
+    },
+    "team": {
+      "title": "Équipes",
+      "description": "Gérez vos équipes, matchs, effectif et membres.",
+      "archivedSuffix": " (archivée)",
+      "loading": "Chargement de l'équipe...",
+      "tabOverview": "Aperçu",
+      "tabMatches": "Matchs",
+      "tabRoster": "Effectif",
+      "tabMembers": "Membres"
+    }
+  },
+  "setup": {
+    "noTeam": "Rejoignez ou créez d'abord une équipe depuis la section Équipe.",
+    "titleMatch": "Nouveau match",
+    "titlePlayers": "Choisir les joueurs",
+    "titleLineup": "Composition de départ",
+    "step": "Étape {step} sur 3",
+    "team": "Équipe",
+    "match": "Match",
+    "newMatch": "+ Créer un nouveau match",
+    "legacySuffix": " · ancien",
+    "opponent": "Adversaire",
+    "opponentPlaceholder": "Nom de l'équipe adverse",
+    "date": "Date",
+    "nextPlayers": "Suivant : choisir les joueurs",
+    "playersCount": "Joueurs ({count} sélectionnés, min 6)",
+    "deselectAll": "Tout désélectionner",
+    "selectAll": "Tout sélectionner",
+    "loadingPlayers": "Chargement des joueurs...",
+    "noPlayers": "Aucun joueur actif dans l'effectif. Ajoutez des joueurs ci-dessous ou dans la section Équipe.",
+    "newPlayerPlaceholder": "Ajouter un joueur",
+    "libero": "Libéro",
+    "addPlayer": "Ajouter le joueur",
+    "back": "Retour",
+    "nextLineup": "Suivant : composition",
+    "start": "Commencer ({count}/6)"
+  },
+  "skills": {
+    "attack": "Attaque",
+    "serve": "Service",
+    "defense": "Défense",
+    "reception": "Réception",
+    "block": "Contre",
+    "set": "Passe"
+  },
+  "skillsShort": {
+    "attack": "ATT",
+    "serve": "SER",
+    "defense": "DÉF",
+    "reception": "RÉC",
+    "block": "CTR",
+    "set": "PAS"
+  },
+  "stats": {
+    "groups": {
+      "attack": "Attaque",
+      "serve": "Service",
+      "reception": "Réception",
+      "defense": "Défense",
+      "block": "Contre",
+      "set": "Passe",
+      "overall": "Global",
+      "team": "Points"
+    },
+    "nouns": {
+      "attacks": "{count, plural, one {# attaque} other {# attaques}}",
+      "serves": "{count, plural, one {# service} other {# services}}",
+      "receptions": "{count, plural, one {# réception} other {# réceptions}}",
+      "digs": "{count, plural, one {# défense} other {# défenses}}",
+      "blocks": "{count, plural, one {# contre} other {# contres}}",
+      "sets": "{count, plural, one {# passe} other {# passes}}",
+      "actions": "{count, plural, one {# action} other {# actions}}",
+      "receivingRallies": "{count, plural, one {# échange en réception} other {# échanges en réception}}",
+      "servingRallies": "{count, plural, one {# échange au service} other {# échanges au service}}",
+      "rallies": "{count, plural, one {# échange} other {# échanges}}"
+    },
+    "nounsBare": {
+      "attacks": "attaques",
+      "serves": "services",
+      "receptions": "réceptions",
+      "digs": "défenses",
+      "blocks": "contres",
+      "sets": "passes",
+      "actions": "actions",
+      "receivingRallies": "échanges en réception",
+      "servingRallies": "échanges au service",
+      "rallies": "échanges"
+    },
+    "detail": {
+      "quality": "{pp} ++ · {p} + · {m} - · {err} / sur {total}",
+      "rallies": "{won} gagnés sur {total}",
+      "points": "{count, plural, one {# point} other {# points}}"
+    },
+    "delta": {
+      "points": "{sign}{value} pts",
+      "perMatch": "{sign}{value} /match"
+    },
+    "attack_eff": {
+      "label": "Efficacité en attaque",
+      "description": "(points − fautes) / attaques"
+    },
+    "attack_kill": {
+      "label": "% de points en attaque",
+      "description": "attaques gagnantes / attaques"
+    },
+    "attack_error": {
+      "label": "% de fautes en attaque",
+      "description": "fautes / attaques"
+    },
+    "serve_eff": {
+      "label": "Efficacité au service",
+      "description": "(aces − fautes) / services"
+    },
+    "serve_ace": {
+      "label": "% d'aces",
+      "description": "aces / services"
+    },
+    "serve_error": {
+      "label": "% de fautes au service",
+      "description": "fautes / services"
+    },
+    "rec_rating": {
+      "label": "Note de réception",
+      "description": "moyenne sur une échelle de 0 à 3 (++ 3, + 2, - 1, / 0)"
+    },
+    "rec_positive": {
+      "label": "% de réceptions positives",
+      "description": "(++ et +) / réceptions"
+    },
+    "rec_perfect": {
+      "label": "% de réceptions parfaites",
+      "description": "++ / réceptions"
+    },
+    "rec_error": {
+      "label": "% de fautes en réception",
+      "description": "fautes / réceptions"
+    },
+    "def_positive": {
+      "label": "% de défenses réussies",
+      "description": "défenses permettant d'attaquer / défenses touchées (anciens ++ comptés réussis, / ratés)"
+    },
+    "block_points": {
+      "label": "Points de contre",
+      "description": "contres gagnants par match (dépend du temps de jeu)"
+    },
+    "set_positive": {
+      "label": "% de passes positives",
+      "description": "(++ et +) / passes"
+    },
+    "set_error": {
+      "label": "% de fautes à la passe",
+      "description": "fautes / passes"
+    },
+    "balance": {
+      "label": "Bilan",
+      "description": "(positives − négatives) / actions, tous gestes. ++ ou + = +1, - = −1, / = −1,5"
+    },
+    "plus_minus": {
+      "label": "+/−",
+      "description": "points marqués (++ en attaque, service, contre) moins les fautes, par match"
+    },
+    "errors": {
+      "label": "Fautes",
+      "description": "fautes (/) sur tous les gestes, par match"
+    },
+    "sideout": {
+      "label": "% de side-out",
+      "description": "points gagnés en réception"
+    },
+    "breakpoint": {
+      "label": "% de break",
+      "description": "points gagnés au service"
+    },
+    "opp_errors": {
+      "label": "Points sur fautes adverses",
+      "description": "points ajoutés manuellement au tableau de marque pour nous"
+    }
+  },
+  "teamOverview": {
+    "nameMin": "Le nom de l'équipe doit contenir au moins 2 caractères",
+    "nameUpdated": "Nom de l'équipe mis à jour",
+    "nameMismatch": "Le nom de l'équipe ne correspond pas",
+    "archivedNotice": "Cette équipe est archivée : ses matchs et statistiques sont masqués des statistiques et de la saisie.",
+    "archivedNoticeAdmin": " Désarchivez-la ci-dessous pour les rétablir.",
+    "infoTitle": "Infos de l'équipe",
+    "teamName": "Nom de l'équipe",
+    "updateName": "Modifier le nom",
+    "inviteCode": "Code d'invitation :",
+    "copyInvite": "Copier le code d'invitation",
+    "totalStats": "Total des stats",
+    "recordedActions": "actions enregistrées",
+    "players": "Joueurs",
+    "inRoster": "dans l'effectif",
+    "matches": "Matchs",
+    "recordedMatches": "matchs enregistrés",
+    "performanceTitle": "Performance de l'équipe",
+    "mvp": "MVP : {name}",
+    "archivedTitle": "Équipe archivée",
+    "archiveTitle": "Archiver",
+    "archivedDescription": "Restaurez l'équipe pour afficher à nouveau ses matchs et statistiques.",
+    "archiveDescription": "Masque cette équipe et tous ses matchs des statistiques et de la saisie, pour tous les membres. Rien n'est supprimé et elle peut être restaurée.",
+    "unarchive": "Désarchiver l'équipe",
+    "archive": "Archiver l'équipe",
+    "dangerTitle": "Zone de danger",
+    "dangerDescription": "Supprimer l'équipe efface définitivement tous les joueurs, matchs, membres et statistiques. Action irréversible.",
+    "deleteTeam": "Supprimer l'équipe",
+    "confirmPrompt": "Tapez <strong>{name}</strong> pour confirmer la suppression.",
+    "deleting": "Suppression…",
+    "confirmDelete": "Confirmer la suppression"
+  },
+  "theme": {
+    "label": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "validation": {
+    "usernameMin": "Le nom d'utilisateur doit contenir au moins 2 caractères",
+    "teamNameMin": "Le nom de l'équipe doit contenir au moins 2 caractères",
+    "inviteCodeRequired": "Saisissez un code d'invitation",
+    "passwordMin": "Le mot de passe doit contenir au moins 6 caractères",
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "emailInvalid": "Saisissez une adresse e-mail valide",
+    "passwordRequired": "Saisissez votre mot de passe"
+  }
+}

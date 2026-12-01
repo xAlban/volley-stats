@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
 import {
   getTeamMembers,
@@ -24,6 +25,8 @@ interface Props {
 }
 
 export default function TeamMembers({ team, onLeft }: Props) {
+  const t = useTranslations('members')
+  const tc = useTranslations('common')
   const isAdmin = team.role === 'admin'
 
   const [members, setMembers] = useState<TeamMemberInfo[]>([])
@@ -67,7 +70,7 @@ export default function TeamMembers({ team, onLeft }: Props) {
   async function handleRoleChange(userId: string, newRole: 'admin' | 'member') {
     try {
       await setMemberRole(userId, team.id, newRole)
-      showMessage('Role updated')
+      showMessage(t('roleUpdated'))
       await loadMembers()
     } catch (e) {
       showError((e as Error).message)
@@ -77,7 +80,7 @@ export default function TeamMembers({ team, onLeft }: Props) {
   async function handleLeaveTeam() {
     try {
       await leaveTeam(team.id)
-      showMessage('Left team')
+      showMessage(t('left'))
       await onLeft()
     } catch (e) {
       showError((e as Error).message)
@@ -99,12 +102,12 @@ export default function TeamMembers({ team, onLeft }: Props) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Members ({members.length})</CardTitle>
-          <CardDescription>Team members and their roles</CardDescription>
+          <CardTitle>{t('title', { count: members.length })}</CardTitle>
+          <CardDescription>{t('description')}</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-sm text-muted-foreground">Loading...</p>
+            <p className="text-sm text-muted-foreground">{tc('loading')}</p>
           ) : (
             <div className="flex flex-col gap-2">
               {members.map((member) => (
@@ -123,13 +126,13 @@ export default function TeamMembers({ team, onLeft }: Props) {
                     </span>
                     {member.userId === currentUserId && (
                       <span className="text-xs text-muted-foreground">
-                        (you)
+                        {t('you')}
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground">
-                      {member.role}
+                      {t(`role.${member.role}`)}
                     </span>
                     {isAdmin && member.userId !== currentUserId && (
                       <Button
@@ -143,7 +146,7 @@ export default function TeamMembers({ team, onLeft }: Props) {
                           )
                         }
                       >
-                        {member.role === 'admin' ? 'Demote' : 'Promote'}
+                        {member.role === 'admin' ? t('demote') : t('promote')}
                       </Button>
                     )}
                   </div>
@@ -156,7 +159,7 @@ export default function TeamMembers({ team, onLeft }: Props) {
 
           <Button variant="outline" className="gap-2" onClick={handleLeaveTeam}>
             <LogOut className="h-4 w-4" />
-            Leave team
+            {t('leave')}
           </Button>
         </CardContent>
       </Card>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
@@ -22,6 +23,7 @@ import LineupEditor from '@/components/input/LineupEditor'
 //      initialiser runs once per set break ----
 export default function SetLineupDialog() {
   const dispatch = useDispatch()
+  const t = useTranslations('live')
   const liveMatch = useSelector((state: RootState) => state.volley.liveMatch)
 
   // ---- Default: previous set lineup, serve alternated by the reducer ----
@@ -51,12 +53,18 @@ export default function SetLineupDialog() {
         onPointerDownOutside={(e) => e.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle>Set {liveMatch.currentSet} lineup</DialogTitle>
+          <DialogTitle>
+            {t('setLineupTitle', { number: liveMatch.currentSet })}
+          </DialogTitle>
           <DialogDescription>
             {lastSet
-              ? `Set ${lastSet.setNumber} ended ${lastSet.teamScore}-${lastSet.opponentScore}. `
+              ? t('setEnded', {
+                  number: lastSet.setNumber,
+                  team: lastSet.teamScore,
+                  opponent: lastSet.opponentScore,
+                })
               : ''}
-            Confirm the starting lineup for the next set.
+            {t('setLineupDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -70,7 +78,7 @@ export default function SetLineupDialog() {
             onClick={() => dispatch(undoLast())}
           >
             <Undo2 className="mr-2 h-4 w-4" />
-            Undo last point
+            {t('undoLastPoint')}
           </Button>
           <Button
             className="flex-1"
@@ -78,7 +86,7 @@ export default function SetLineupDialog() {
             onClick={() => dispatch(startNextSet(draft))}
           >
             <Play className="mr-2 h-4 w-4" />
-            Start set {liveMatch.currentSet}
+            {t('startSet', { number: liveMatch.currentSet })}
           </Button>
         </div>
       </DialogContent>

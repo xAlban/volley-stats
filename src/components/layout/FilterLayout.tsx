@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -27,6 +28,7 @@ export default function FilterLayout({
   children,
   showFilters = true,
 }: FilterLayoutProps) {
+  const t = useTranslations('common')
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
@@ -41,11 +43,11 @@ export default function FilterLayout({
               <SheetTrigger asChild>
                 <Button variant="outline" size="sm">
                   <SlidersHorizontal className="h-4 w-4" />
-                  Filters
+                  {t('filters')}
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="w-80 overflow-y-auto p-0">
-                <SheetTitle className="sr-only">Filters</SheetTitle>
+                <SheetTitle className="sr-only">{t('filters')}</SheetTitle>
                 <SupabaseFilterSidebar />
               </SheetContent>
             </Sheet>

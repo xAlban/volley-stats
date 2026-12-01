@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 
@@ -16,16 +17,18 @@ export default function PlayerCheckboxFilter({
   onPlayerToggle,
   onSelectAll,
 }: PlayerCheckboxFilterProps) {
+  const t = useTranslations('filters')
+  const tc = useTranslations('common')
   if (allPlayers.length === 0) return null
 
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          Players
+          {t('players')}
         </h3>
         <Button variant="ghost" size="sm" onClick={onSelectAll}>
-          All
+          {tc('all')}
         </Button>
       </div>
       <div className="space-y-1">

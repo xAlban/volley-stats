@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+import { usePositionLabel } from '@/i18n/usePositionLabel'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import { substitutePlayer } from '@/store/volleySlice'
@@ -23,6 +25,8 @@ export default function SubstitutionSheet({
   onClose,
 }: SubstitutionSheetProps) {
   const dispatch = useDispatch()
+  const t = useTranslations('live')
+  const positionLabel = usePositionLabel()
   const liveMatch = useSelector((state: RootState) => state.volley.liveMatch)
 
   if (!liveMatch || position === null) return null
@@ -41,18 +45,21 @@ export default function SubstitutionSheet({
       <SheetContent side="bottom" className="max-h-[60vh] overflow-y-auto">
         <SheetHeader>
           <SheetTitle>
-            Substitute P{position}
-            {courtPlayer ? ` — ${courtPlayer.name}` : ''}
+            {courtPlayer
+              ? t('subTitlePlayer', { position, name: courtPlayer.name })
+              : t('subTitle', { position })}
           </SheetTitle>
           <SheetDescription>
-            Subs used: {liveMatch.subsUsedThisSet}/{liveMatch.maxSubsPerSet}.
-            Libero replacements don&apos;t count.
+            {t('subDescription', {
+              used: liveMatch.subsUsedThisSet,
+              max: liveMatch.maxSubsPerSet,
+            })}
           </SheetDescription>
         </SheetHeader>
 
         {options.length === 0 ? (
           <p className="px-4 py-4 text-sm text-muted-foreground">
-            No players on bench.
+            {t('noBenchSheet')}
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-2 px-4 py-4">
@@ -78,12 +85,12 @@ export default function SubstitutionSheet({
                   </div>
                   <div className="truncate text-xs text-muted-foreground">
                     {!allowed && reason
-                      ? reason
+                      ? t(`subReason.${reason}`)
                       : kind === 'regular'
-                        ? (player.position ?? 'Sub')
+                        ? (positionLabel(player.position) ?? t('sub'))
                         : kind === 'libero-out'
-                          ? 'Back from libero'
-                          : 'Libero'}
+                          ? t('backFromLibero')
+                          : t('libero')}
                   </div>
                 </div>
               </button>

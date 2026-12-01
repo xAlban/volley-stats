@@ -1,6 +1,44 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
 import { CircleCheck, Target } from 'lucide-react'
 import ChartCard from '@/components/dashboard/ChartCard'
 import { Insight } from '@/utils/progression'
+import { formatStatValue } from '@/utils/statCatalog'
+import { useStatText } from '@/i18n/useStatText'
+
+// ---- Title + one-line basis of an insight, in the user's language ----
+function useInsightText() {
+  const t = useTranslations('progression.focus')
+  const st = useStatText()
+  return (i: Insight): { title: string; text: string } => {
+    const label = st.label(i.def)
+    const value = (v: number) => formatStatValue(i.def, v)
+    if (i.kind === 'trend') {
+      return {
+        title: i.good
+          ? t('trendBetter', { label })
+          : t('trendWorse', { label }),
+        text: t('trendText', {
+          previous: value(i.previous),
+          recent: value(i.recent),
+          delta: st.delta(i.def, i.delta),
+          nRecent: i.nRecent,
+          nPrevious: st.count(i.def, i.nPrevious),
+        }),
+      }
+    }
+    return {
+      title: i.good ? t('teamBetter', { label }) : t('teamWorse', { label }),
+      text: t('teamText', {
+        mine: value(i.mine),
+        team: value(i.team),
+        delta: st.delta(i.def, i.mine - i.team),
+        n: st.count(i.def, i.n),
+      }),
+    }
+  }
+}
 
 function InsightList({
   items,
@@ -11,6 +49,8 @@ function InsightList({
   good: boolean
   empty: string
 }) {
+  const t = useTranslations('progression.focus')
+  const insightText = useInsightText()
   const Icon = good ? CircleCheck : Target
   return (
     <div className="min-w-0 space-y-2">
@@ -18,23 +58,26 @@ function InsightList({
         className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${good ? 'text-success' : 'text-danger'}`}
       >
         <Icon className="size-4" />
-        {good ? 'Strengths' : 'Work on'}
+        {good ? t('strengths') : t('workOn')}
       </h3>
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
         <ul className="space-y-2">
-          {items.map((i) => (
-            <li
-              key={`${i.statId}-${i.kind}`}
-              className="glass-inset rounded-xl px-3 py-2"
-            >
-              <div className="text-sm font-medium">{i.title}</div>
-              <div className="text-xs text-muted-foreground tabular-nums">
-                {i.text}
-              </div>
-            </li>
-          ))}
+          {items.map((i) => {
+            const { title, text } = insightText(i)
+            return (
+              <li
+                key={`${i.def.id}-${i.kind}`}
+                className="glass-inset rounded-xl px-3 py-2"
+              >
+                <div className="text-sm font-medium">{title}</div>
+                <div className="text-xs text-muted-foreground tabular-nums">
+                  {text}
+                </div>
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>
@@ -51,26 +94,15 @@ export default function TrainingFocusCard({
   strengths: Insight[]
   isPlayer: boolean
 }) {
+  const t = useTranslations('progression.focus')
   return (
     <ChartCard
-      title="Training focus"
-      description={
-        isPlayer
-          ? 'Clear changes over the last matches and clear gaps vs the rest of the team (≥90% confidence, enough actions). All statistics are checked, not only the selected ones.'
-          : 'Clear changes over the last matches (≥90% confidence, enough actions). All statistics are checked, not only the selected ones.'
-      }
+      title={t('title')}
+      description={isPlayer ? t('descriptionPlayer') : t('descriptionTeam')}
     >
       <div className="grid gap-4 md:grid-cols-2">
-        <InsightList
-          items={concerns}
-          good={false}
-          empty="Nothing stands out: differences are within normal match-to-match variation."
-        />
-        <InsightList
-          items={strengths}
-          good
-          empty="No clear improvement or advantage yet."
-        />
+        <InsightList items={concerns} good={false} empty={t('emptyConcerns')} />
+        <InsightList items={strengths} good empty={t('emptyStrengths')} />
       </div>
     </ChartCard>
   )

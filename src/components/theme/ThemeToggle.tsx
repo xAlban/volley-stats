@@ -2,13 +2,14 @@
 
 import { useSyncExternalStore } from 'react'
 import { useTheme } from 'next-themes'
+import { useTranslations } from 'next-intl'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const options = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: Monitor },
+  { value: 'light', icon: Sun },
+  { value: 'dark', icon: Moon },
+  { value: 'system', icon: Monitor },
 ] as const
 
 // ---- True only on the client: the theme is unknown during SSR ----
@@ -32,6 +33,7 @@ export default function ThemeToggle({
   orientation = 'horizontal',
   className,
 }: ThemeToggleProps) {
+  const t = useTranslations('theme')
   const { theme, setTheme } = useTheme()
   const isClient = useIsClient()
   const current = isClient ? (theme ?? 'system') : null
@@ -39,20 +41,20 @@ export default function ThemeToggle({
   return (
     <div
       role="radiogroup"
-      aria-label="Theme"
+      aria-label={t('label')}
       className={cn(
         'glass-inset inline-flex gap-0.5 rounded-xl p-0.5',
         orientation === 'vertical' ? 'flex-col' : 'flex-row',
         className,
       )}
     >
-      {options.map(({ value, label, icon: Icon }) => (
+      {options.map(({ value, icon: Icon }) => (
         <button
           key={value}
           type="button"
           role="radio"
           aria-checked={current === value}
-          title={label}
+          title={t(value)}
           onClick={() => setTheme(value)}
           className={cn(
             'flex size-7 items-center justify-center rounded-[0.6rem] text-muted-foreground transition-colors hover:text-foreground',
@@ -60,7 +62,7 @@ export default function ThemeToggle({
           )}
         >
           <Icon className="size-3.5" />
-          <span className="sr-only">{label}</span>
+          <span className="sr-only">{t(value)}</span>
         </button>
       ))}
     </div>

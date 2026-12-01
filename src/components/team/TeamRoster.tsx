@@ -1,5 +1,8 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+import { isPositionCode } from '@/i18n/keys'
+import PositionOptions from '@/components/shared/PositionOptions'
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useForm } from 'react-hook-form'
@@ -34,21 +37,24 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Plus, Trash2, UserCheck, UserX, Pencil, Check, X } from 'lucide-react'
 import { toast } from 'sonner'
 
-const addPlayerSchema = z.object({
-  name: z.string().min(1, 'Player name required'),
-  jerseyNumber: z.string().optional(),
-  position: z.string().optional(),
-  isLibero: z.boolean().optional(),
-})
-type AddPlayerValues = z.infer<typeof addPlayerSchema>
+// ---- Built with the translated message ----
+const makeAddPlayerSchema = (nameRequired: string) =>
+  z.object({
+    name: z.string().min(1, nameRequired),
+    jerseyNumber: z.string().optional(),
+    position: z.string().optional(),
+    isLibero: z.boolean().optional(),
+  })
+type AddPlayerValues = z.infer<ReturnType<typeof makeAddPlayerSchema>>
 
 export default function TeamRoster({ team }: { team: TeamInfo }) {
   const dispatch = useDispatch()
+  const t = useTranslations('roster')
   const { teamRoster } = useSelector((state: RootState) => state.volley)
   const isAdmin = team.role === 'admin'
 
   const form = useForm<AddPlayerValues>({
-    resolver: zodResolver(addPlayerSchema),
+    resolver: zodResolver(makeAddPlayerSchema(t('nameRequired'))),
     defaultValues: {
       name: '',
       jerseyNumber: '',
@@ -88,7 +94,7 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
         isLibero: values.isLibero ?? false,
       })
       form.reset()
-      showMessage('Player added')
+      showMessage(t('added'))
       await refreshRoster()
     } catch (e) {
       showError((e as Error).message)
@@ -98,7 +104,7 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
   async function handleToggleActive(playerId: string, isActive: boolean) {
     try {
       await updateTeamPlayer(playerId, { isActive: !isActive })
-      showMessage(isActive ? 'Player deactivated' : 'Player activated')
+      showMessage(isActive ? t('deactivated') : t('activated'))
       await refreshRoster()
     } catch (e) {
       showError((e as Error).message)
@@ -108,7 +114,7 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
   async function handleRemove(playerId: string) {
     try {
       await removeTeamPlayer(playerId)
-      showMessage('Player removed')
+      showMessage(t('removed'))
       await refreshRoster()
     } catch (e) {
       showError((e as Error).message)
@@ -123,7 +129,7 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
       {isAdmin && (
         <Card>
           <CardHeader>
-            <CardTitle>Add Player</CardTitle>
+            <CardTitle>{t('addTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -137,7 +143,7 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
                   render={({ field }) => (
                     <FormItem className="flex-1 min-w-[140px]">
                       <FormControl>
-                        <Input placeholder="Player name" {...field} />
+                        <Input placeholder={t('namePlaceholder')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -171,13 +177,7 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
                           onChange={field.onChange}
                           className="h-9"
                         >
-                          <option value="">Pos</option>
-                          <option value="OH">OH</option>
-                          <option value="MB">MB</option>
-                          <option value="S">S</option>
-                          <option value="OP">OP</option>
-                          <option value="L">L</option>
-                          <option value="DS">DS</option>
+                          <PositionOptions />
                         </NativeSelect>
                       </FormControl>
                     </FormItem>
@@ -195,13 +195,18 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
                             checked={field.value ?? false}
                             onChange={(e) => field.onChange(e.target.checked)}
                           />
-                          Libero
+                          {t('libero')}
                         </label>
                       </FormControl>
                     </FormItem>
                   )}
                 />
-                <Button type="submit" size="icon">
+                <Button
+                  type="submit"
+                  size="icon"
+                  aria-label={t('addButton')}
+                  title={t('addButton')}
+                >
                   <Plus className="h-4 w-4" />
                 </Button>
               </form>
@@ -212,15 +217,16 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Active Players ({activePlayers.length})</CardTitle>
-          <CardDescription>
-            Players available for match tracking
-          </CardDescription>
+          <CardTitle>
+            {t('activeTitle', { count: activePlayers.length })}
+          </CardTitle>
+          <CardDescription>{t('activeDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
           {activePlayers.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No active players. {isAdmin ? 'Add players above.' : ''}
+              {t('noActive')}
+              {isAdmin ? t('addAbove') : ''}
             </p>
           ) : (
             <div className="flex flex-col gap-2">
@@ -251,7 +257,9 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
       {inactivePlayers.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Inactive Players ({inactivePlayers.length})</CardTitle>
+            <CardTitle>
+              {t('inactiveTitle', { count: inactivePlayers.length })}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col gap-2">
@@ -270,7 +278,7 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
                         onClick={() =>
                           handleToggleActive(player.id, player.isActive)
                         }
-                        title="Activate player"
+                        title={t('activate')}
                       >
                         <UserCheck className="h-3.5 w-3.5" />
                       </Button>
@@ -279,7 +287,7 @@ export default function TeamRoster({ team }: { team: TeamInfo }) {
                         size="icon"
                         className="h-8 w-8 text-danger hover:text-danger"
                         onClick={() => handleRemove(player.id)}
-                        title="Remove player"
+                        title={t('remove')}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -313,6 +321,8 @@ function PlayerRow({
     isLibero?: boolean
   }) => Promise<void>
 }) {
+  const t = useTranslations('roster')
+  const tp = useTranslations('positions')
   const [editing, setEditing] = useState(false)
   const [jersey, setJersey] = useState(player.jerseyNumber?.toString() ?? '')
   const [position, setPosition] = useState(player.position ?? '')
@@ -345,8 +355,17 @@ function PlayerRow({
           )}
           <span className="text-sm font-medium">{player.name}</span>
           {player.position && (
-            <span className="text-xs text-muted-foreground">
-              {player.position}
+            <span
+              className="text-xs text-muted-foreground"
+              title={
+                isPositionCode(player.position)
+                  ? tp(`${player.position}.name`)
+                  : undefined
+              }
+            >
+              {isPositionCode(player.position)
+                ? tp(`${player.position}.short`)
+                : player.position}
             </span>
           )}
           {player.isLibero && (
@@ -360,7 +379,7 @@ function PlayerRow({
               size="icon"
               className="h-7 w-7"
               onClick={() => setEditing(!editing)}
-              title="Edit player details"
+              title={t('editDetails')}
             >
               <Pencil className="h-3.5 w-3.5" />
             </Button>
@@ -369,7 +388,7 @@ function PlayerRow({
               size="icon"
               className="h-7 w-7"
               onClick={onToggleActive}
-              title="Deactivate player"
+              title={t('deactivate')}
             >
               <UserX className="h-3.5 w-3.5" />
             </Button>
@@ -378,7 +397,7 @@ function PlayerRow({
               size="icon"
               className="h-8 w-8 text-danger hover:text-danger"
               onClick={onRemove}
-              title="Remove player"
+              title={t('remove')}
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -401,13 +420,7 @@ function PlayerRow({
             onChange={(e) => setPosition(e.target.value)}
             className="h-8 rounded-lg"
           >
-            <option value="">Pos</option>
-            <option value="OH">OH</option>
-            <option value="MB">MB</option>
-            <option value="S">S</option>
-            <option value="OP">OP</option>
-            <option value="L">L</option>
-            <option value="DS">DS</option>
+            <PositionOptions />
           </NativeSelect>
           <label className="flex items-center gap-1 text-xs cursor-pointer">
             <input
@@ -415,7 +428,7 @@ function PlayerRow({
               checked={isLibero}
               onChange={(e) => setIsLibero(e.target.checked)}
             />
-            Libero
+            {t('libero')}
           </label>
           <Button
             variant="ghost"

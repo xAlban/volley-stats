@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import {
   CartesianGrid,
   ComposedChart,
@@ -13,6 +14,7 @@ import ChartCard from '@/components/dashboard/ChartCard'
 import { StatDef, formatStatValue } from '@/utils/statCatalog'
 import { StatSeries } from '@/utils/progression'
 import { yDomain } from '@/components/analysis/progression/StatSeriesCard'
+import { useStatText } from '@/i18n/useStatText'
 
 export const COMPARE_COLORS = [
   'var(--chart-1)',
@@ -43,6 +45,7 @@ function CompareTooltip({
   players: string[]
   series: StatSeries[]
 }) {
+  const t = useTranslations('progression.compare')
   if (!active || !payload?.length) return null
   const row = payload[0].payload
   const idx = Number(row.key)
@@ -64,7 +67,7 @@ function CompareTooltip({
             <span className="tabular-nums">
               {p.n === 0
                 ? '—'
-                : `${formatStatValue(def, p.value)} (${p.n}${p.enough ? '' : ', low'})`}
+                : `${formatStatValue(def, p.value)} (${p.n}${p.enough ? '' : t('low')})`}
             </span>
           </div>
         )
@@ -83,6 +86,8 @@ export default function ComparePlayersCard({
   players: string[]
   series: StatSeries[]
 }) {
+  const t = useTranslations('progression.compare')
+  const st = useStatText()
   const base = series[0]?.points ?? []
   const data: Row[] = base.map((p, idx) => {
     const row: Row = {
@@ -101,8 +106,12 @@ export default function ComparePlayersCard({
 
   return (
     <ChartCard
-      title={`${def.label}: player comparison`}
-      description={`${def.description}. Hollow points have fewer than ${def.minSample} ${def.noun} and are not connected.`}
+      title={t('title', { label: st.label(def) })}
+      description={t('description', {
+        description: st.description(def),
+        min: def.minSample,
+        noun: st.noun(def),
+      })}
     >
       {/* ---- Legend with each player's period average ---- */}
       <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
@@ -115,8 +124,11 @@ export default function ComparePlayersCard({
             {name}
             <span className="text-muted-foreground tabular-nums">
               {series[i].averageN > 0
-                ? `avg ${formatStatValue(def, series[i].average)} · ${series[i].averageN} ${def.noun}`
-                : `no ${def.noun} counted`}
+                ? t('avg', {
+                    value: formatStatValue(def, series[i].average),
+                    count: st.count(def, series[i].averageN),
+                  })
+                : t('noneCounted', { noun: st.noun(def) })}
             </span>
           </span>
         ))}

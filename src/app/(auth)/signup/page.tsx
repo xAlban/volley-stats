@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -26,27 +27,35 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
-const signupSchema = z
-  .object({
-    email: z.string().email('Invalid email address'),
-    username: z.string().min(2, 'Username must be at least 2 characters'),
-    password: z.string().min(6, 'Password must be at least 6 characters'),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  })
+// ---- Built with translated messages ----
+const makeSignupSchema = (
+  v: (
+    key: 'emailInvalid' | 'usernameMin' | 'passwordMin' | 'passwordMismatch',
+  ) => string,
+) =>
+  z
+    .object({
+      email: z.string().email(v('emailInvalid')),
+      username: z.string().min(2, v('usernameMin')),
+      password: z.string().min(6, v('passwordMin')),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: v('passwordMismatch'),
+      path: ['confirmPassword'],
+    })
 
-type SignupValues = z.infer<typeof signupSchema>
+type SignupValues = z.infer<ReturnType<typeof makeSignupSchema>>
 
 export default function SignupPage() {
   const router = useRouter()
+  const t = useTranslations('auth')
+  const v = useTranslations('validation')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   const form = useForm<SignupValues>({
-    resolver: zodResolver(signupSchema),
+    resolver: zodResolver(makeSignupSchema(v)),
     defaultValues: {
       email: '',
       username: '',
@@ -91,8 +100,8 @@ export default function SignupPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Create account</CardTitle>
-        <CardDescription>Sign up for Volley Stats</CardDescription>
+        <CardTitle className="text-xl">{t('signup.title')}</CardTitle>
+        <CardDescription>{t('signup.description')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <Form {...form}>
@@ -105,11 +114,11 @@ export default function SignupPage() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{t('email')}</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
-                      placeholder="you@example.com"
+                      placeholder={t('emailPlaceholder')}
                       {...field}
                     />
                   </FormControl>
@@ -122,9 +131,12 @@ export default function SignupPage() {
               name="username"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Username</FormLabel>
+                  <FormLabel>{t('signup.username')}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your display name" {...field} />
+                    <Input
+                      placeholder={t('signup.usernamePlaceholder')}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -135,7 +147,7 @@ export default function SignupPage() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <FormLabel>{t('password')}</FormLabel>
                   <FormControl>
                     <Input type="password" placeholder="••••••" {...field} />
                   </FormControl>
@@ -148,7 +160,7 @@ export default function SignupPage() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm password</FormLabel>
+                  <FormLabel>{t('signup.confirmPassword')}</FormLabel>
                   <FormControl>
                     <Input type="password" placeholder="••••••" {...field} />
                   </FormControl>
@@ -160,14 +172,14 @@ export default function SignupPage() {
             {error && <p className="text-sm text-danger">{error}</p>}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Creating account...' : 'Create account'}
+              {loading ? t('signup.submitting') : t('signup.submit')}
             </Button>
           </form>
         </Form>
 
         <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
           <span className="h-px flex-1 bg-border" />
-          or
+          {t('or')}
           <span className="h-px flex-1 bg-border" />
         </div>
 
@@ -176,12 +188,12 @@ export default function SignupPage() {
           className="w-full"
           onClick={handleGoogleSignup}
         >
-          Continue with Google
+          {t('google')}
         </Button>
       </CardContent>
       <CardFooter className="text-sm text-muted-foreground">
         <Link href="/login" className="hover:text-foreground underline">
-          Already have an account? Sign in
+          {t('signup.haveAccount')}
         </Link>
       </CardFooter>
     </Card>

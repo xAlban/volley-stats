@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
+import { useTranslations } from 'next-intl'
+import { useStatText } from '@/i18n/useStatText'
 import { LineChart as LineChartIcon } from 'lucide-react'
 import { RootState } from '@/store/store'
 import { NativeSelect } from '@/components/ui/native-select'
 import EmptyState from '@/components/dashboard/EmptyState'
-import { STAT_BY_ID, STAT_GROUP_LABELS, StatDef } from '@/utils/statCatalog'
+import { STAT_BY_ID, StatDef } from '@/utils/statCatalog'
 import {
   Period,
   buildSeries,
@@ -88,6 +90,8 @@ function Segmented<T extends string | number>({
 
 // ---- Progression tab: statistics per match over time, team or player ----
 export default function ProgressionPanel() {
+  const t = useTranslations('progression.panel')
+  const st = useStatText()
   const {
     supabaseRows,
     supabaseRallies,
@@ -273,8 +277,8 @@ export default function ProgressionPanel() {
     return (
       <EmptyState
         icon={<LineChartIcon />}
-        title="No matches to show yet"
-        description="Record or import matches to see how statistics evolve over time."
+        title={t('noMatchesTitle')}
+        description={t('noMatchesDescription')}
       />
     )
   }
@@ -291,7 +295,7 @@ export default function ProgressionPanel() {
           {teams.length > 1 && (
             <label className="space-y-1">
               <span className="text-xs font-medium text-muted-foreground">
-                Team
+                {t('team')}
               </span>
               <NativeSelect
                 wrapperClassName="w-44"
@@ -302,37 +306,37 @@ export default function ProgressionPanel() {
                   setComparePicked(null)
                 }}
               >
-                {teams.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
+                {teams.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {team.name}
                   </option>
                 ))}
               </NativeSelect>
             </label>
           )}
           <Segmented
-            label="View"
+            label={t('view')}
             value={mode}
             onChange={setMode}
             options={[
-              { value: 'stats', label: 'Statistics' },
-              { value: 'compare', label: 'Compare players' },
+              { value: 'stats', label: t('viewStats') },
+              { value: 'compare', label: t('viewCompare') },
             ]}
           />
           {mode === 'stats' && (
             <label className="space-y-1">
               <span className="text-xs font-medium text-muted-foreground">
-                Who
+                {t('who')}
               </span>
               <NativeSelect
                 wrapperClassName="w-56"
                 value={isPlayer ? scope : TEAM_SCOPE}
                 onChange={(e) => setScope(e.target.value)}
               >
-                <option value={TEAM_SCOPE}>Whole team</option>
+                <option value={TEAM_SCOPE}>{t('wholeTeam')}</option>
                 {players.map((p) => (
                   <option key={p.name} value={p.name}>
-                    {p.name} · {p.n} actions
+                    {t('playerOption', { name: p.name, count: p.n })}
                   </option>
                 ))}
               </NativeSelect>
@@ -341,7 +345,7 @@ export default function ProgressionPanel() {
           {mode === 'compare' && (
             <label className="space-y-1">
               <span className="text-xs font-medium text-muted-foreground">
-                Statistic
+                {t('statistic')}
               </span>
               <NativeSelect
                 wrapperClassName="w-56"
@@ -350,20 +354,20 @@ export default function ProgressionPanel() {
               >
                 {compareStats.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {STAT_GROUP_LABELS[s.group]} · {s.label}
+                    {st.group(s.group)} · {st.label(s)}
                   </option>
                 ))}
               </NativeSelect>
             </label>
           )}
           <Segmented
-            label="Period"
+            label={t('period')}
             value={period}
             onChange={setPeriod}
             options={[
-              { value: 5, label: 'Last 5' },
-              { value: 10, label: 'Last 10' },
-              { value: 'all', label: 'All' },
+              { value: 5, label: t('last5') },
+              { value: 10, label: t('last10') },
+              { value: 'all', label: t('all') },
             ]}
           />
           {mode === 'stats' && (
@@ -374,7 +378,7 @@ export default function ProgressionPanel() {
                 checked={showRolling}
                 onChange={(e) => setShowRolling(e.target.checked)}
               />
-              3-match average
+              {t('rolling')}
             </label>
           )}
         </div>
@@ -385,7 +389,7 @@ export default function ProgressionPanel() {
             {groups.map((g) => (
               <div key={g} className="flex flex-wrap items-center gap-1.5">
                 <span className="w-full shrink-0 text-xs font-medium tracking-wide text-muted-foreground uppercase sm:w-24">
-                  {STAT_GROUP_LABELS[g]}
+                  {st.group(g)}
                 </span>
                 {available
                   .filter((s) => s.group === g)
@@ -397,7 +401,7 @@ export default function ProgressionPanel() {
                         type="button"
                         aria-pressed={on}
                         onClick={() => toggleStat(s.id)}
-                        title={s.description}
+                        title={st.description(s)}
                         className={cn(
                           'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors',
                           on
@@ -412,23 +416,21 @@ export default function ProgressionPanel() {
                           )}
                           style={{ background: GROUP_COLOR[s.group] }}
                         />
-                        {s.label}
+                        {st.label(s)}
                       </button>
                     )
                   })}
               </div>
             ))}
             <p className="text-xs text-muted-foreground">
-              {selectedIds.length}/{MAX_STATS} selected. Hollow points: too few
-              actions in that match, not counted in averages or trends.
-              {!isPlayer &&
-                ' Team statistics (side-out, break-point) only exist for matches recorded with the rally log.'}
+              {t('selected', { count: selectedIds.length, max: MAX_STATS })}
+              {!isPlayer && t('teamOnly')}
             </p>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="w-full shrink-0 text-xs font-medium tracking-wide text-muted-foreground uppercase sm:w-24">
-              Players
+              {t('players')}
             </span>
             {players.map((p) => {
               const idx = comparePlayers.indexOf(p.name)
@@ -465,8 +467,7 @@ export default function ProgressionPanel() {
 
       {lowSample && (
         <p className="glass-inset rounded-xl px-3 py-2 text-sm text-muted-foreground">
-          Only {timeline.length} match{timeline.length > 1 ? 'es' : ''} in this
-          period: trends need at least 4.
+          {t('lowMatches', { count: timeline.length })}
         </p>
       )}
 
@@ -480,8 +481,8 @@ export default function ProgressionPanel() {
           {selectedSeries.length === 0 ? (
             <EmptyState
               icon={<LineChartIcon />}
-              title="Pick statistics to chart"
-              description="Toggle the statistics above to see their evolution."
+              title={t('pickStatsTitle')}
+              description={t('pickStatsDescription')}
             />
           ) : (
             <div className="grid grid-cols-1 gap-3 md:gap-4 lg:grid-cols-2 2xl:grid-cols-3">
@@ -498,8 +499,8 @@ export default function ProgressionPanel() {
       ) : comparePlayers.length === 0 ? (
         <EmptyState
           icon={<LineChartIcon />}
-          title="Pick players to compare"
-          description={`Select up to ${MAX_COMPARE} players above.`}
+          title={t('pickPlayersTitle')}
+          description={t('pickPlayersDescription', { max: MAX_COMPARE })}
         />
       ) : (
         <ComparePlayersCard

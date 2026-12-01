@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
+import { useTranslations } from 'next-intl'
 import {
   NotionChartData,
   NotionDataRow,
   DataType,
   NotionNotationValues,
-  notionNotationLabels,
 } from '../../types'
+import { QUALITY_KEY, SKILL_KEY } from '@/i18n/keys'
 import {
   ChartConfig,
   ChartContainer,
@@ -25,24 +26,18 @@ interface NotionBarChartProps {
 
 export default function NotionBarChart(props: NotionBarChartProps) {
   const { dataRows, type, stackBars } = props
+  const t = useTranslations('quality')
 
+  // ---- Legend labels for the quality of this skill ----
   const config = useMemo(() => {
-    if (!type) {
-      return {
-        '++': { label: 'Excellent' },
-        '+': { label: 'Positive' },
-        '-': { label: 'Bad' },
-        '/': { label: 'Error' },
-      } satisfies ChartConfig
-    }
-    const labels = notionNotationLabels[type]
-    return {
-      '++': { label: labels['++'] },
-      '+': { label: labels['+'] },
-      '-': { label: labels['-'] },
-      '/': { label: labels['/'] },
-    } satisfies ChartConfig
-  }, [type])
+    const skill = SKILL_KEY[type ?? 'attaque']
+    return Object.fromEntries(
+      Object.values(NotionNotationValues).map((q) => [
+        q,
+        { label: t(`${skill}.${QUALITY_KEY[q]}`) },
+      ]),
+    ) satisfies ChartConfig
+  }, [type, t])
 
   const chartData = useMemo(() => {
     const localData: NotionChartData[] = []

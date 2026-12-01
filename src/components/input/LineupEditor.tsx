@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+import { usePositionLabel } from '@/i18n/usePositionLabel'
 import { useMemo, useState } from 'react'
 import { RotateCcw, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -35,6 +37,9 @@ export default function LineupEditor({
   draft,
   onChange,
 }: LineupEditorProps) {
+  const t = useTranslations('lineup')
+  const tr = useTranslations('rotationName')
+  const positionLabel = usePositionLabel()
   const [selectedPosition, setSelectedPosition] = useState<CourtPosition>(1)
 
   const byId = useMemo(
@@ -110,7 +115,7 @@ export default function LineupEditor({
     <div className="space-y-5">
       {/* ---- Serve toggle ---- */}
       <div className="glass-inset flex items-center justify-between rounded-xl px-3 py-2.5">
-        <span className="text-sm font-medium">Your team serves first?</span>
+        <span className="text-sm font-medium">{t('serveFirst')}</span>
         <button
           type="button"
           onClick={() =>
@@ -122,17 +127,13 @@ export default function LineupEditor({
               : 'bg-muted text-muted-foreground'
           }`}
         >
-          {draft.isTeamServing ? 'YES' : 'NO'}
+          {draft.isTeamServing ? t('yes') : t('no')}
         </button>
       </div>
 
       {/* ---- Court grid ---- */}
       <div className="space-y-2">
-        <p className="text-xs text-muted-foreground">
-          Tap a position, then a player. Tap the selected position again to
-          clear it. The libero is not part of the lineup: they enter
-          automatically in the back row.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('help')}</p>
         {/* ---- Rotate the same lineup instead of re-entering it ---- */}
         <div className="flex items-center justify-between gap-2">
           <Button
@@ -143,10 +144,14 @@ export default function LineupEditor({
             onClick={() => handleRotate('back')}
           >
             <RotateCcw className="mr-1 h-4 w-4" />
-            Back
+            {t('back')}
           </Button>
           <span className="text-xs font-medium text-muted-foreground">
-            {setterStart ? `Starts in S${setterStart}` : 'Rotate lineup'}
+            {setterStart
+              ? t('startsIn', {
+                  rotation: tr('short', { number: setterStart }),
+                })
+              : t('rotateLineup')}
           </span>
           <Button
             type="button"
@@ -155,7 +160,7 @@ export default function LineupEditor({
             disabled={lineupIds.length === 0}
             onClick={() => handleRotate('forward')}
           >
-            Rotate
+            {t('rotate')}
             <RotateCw className="ml-1 h-4 w-4" />
           </Button>
         </div>
@@ -190,7 +195,7 @@ export default function LineupEditor({
                             {/* ---- Rotation reference badge ---- */}
                             {player.playerId === referenceId && (
                               <span className="absolute -right-2 -top-1 rounded-full bg-primary px-1 text-[0.75rem] leading-4 text-primary-foreground">
-                                S
+                                {t('referenceBadge')}
                               </span>
                             )}
                           </div>
@@ -213,7 +218,7 @@ export default function LineupEditor({
       {/* ---- Player picker for the selected position ---- */}
       <div className="space-y-2">
         <label className="text-xs font-medium uppercase text-muted-foreground">
-          Assign to P{selectedPosition}
+          {t('assignTo', { position: selectedPosition })}
         </label>
         <div className="grid grid-cols-2 gap-1.5">
           {players.map((player) => {
@@ -240,7 +245,7 @@ export default function LineupEditor({
                   {player.name}
                   {player.position ? (
                     <span className="ml-1 text-xs text-muted-foreground">
-                      {player.position}
+                      {positionLabel(player.position)}
                     </span>
                   ) : null}
                 </span>
@@ -253,11 +258,9 @@ export default function LineupEditor({
       {/* ---- Rotation reference (rotations are named S1-S6 after it) ---- */}
       {lineupIds.length > 0 && (
         <div className="space-y-2">
-          <label className="text-sm font-medium">Rotation reference</label>
+          <label className="text-sm font-medium">{t('referenceTitle')}</label>
           <p className="text-xs text-muted-foreground">
-            {mustChooseReference
-              ? 'No single setter in the lineup: choose the player rotations are based on (S1 = this player at P1).'
-              : 'Rotations are based on the setter (S1 = setter at P1). Tap another player to change.'}
+            {mustChooseReference ? t('referenceChoose') : t('referenceAuto')}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {lineupIds.map((id) => {
@@ -276,7 +279,9 @@ export default function LineupEditor({
                   }`}
                 >
                   {player.name}
-                  {player.position ? ` · ${player.position}` : ''}
+                  {player.position
+                    ? ` · ${positionLabel(player.position)}`
+                    : ''}
                 </button>
               )
             })}
@@ -287,15 +292,13 @@ export default function LineupEditor({
       {/* ---- Libero designation (bench players only) ---- */}
       <div className="space-y-2">
         <label className="text-sm font-medium">
-          Libero{' '}
+          {t('libero')}{' '}
           <span className="text-xs font-normal text-muted-foreground">
-            (max {MAX_LIBEROS}, for this set)
+            {t('liberoMax', { max: MAX_LIBEROS })}
           </span>
         </label>
         {benchCandidates.length === 0 ? (
-          <p className="text-xs text-muted-foreground">
-            No player left on the bench.
-          </p>
+          <p className="text-xs text-muted-foreground">{t('noBenchLeft')}</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {benchCandidates.map((player) => {
@@ -315,7 +318,7 @@ export default function LineupEditor({
                 >
                   {player.jerseyNumber !== null && `#${player.jerseyNumber} `}
                   {player.name}
-                  {player.isLibero && !isLib ? ' (roster L)' : ''}
+                  {player.isLibero && !isLib ? t('rosterLibero') : ''}
                 </button>
               )
             })}
@@ -326,11 +329,9 @@ export default function LineupEditor({
       {/* ---- Who the libero replaces ---- */}
       {draft.liberoIds.length > 0 && (
         <div className="space-y-2">
-          <label className="text-sm font-medium">Libero replaces</label>
+          <label className="text-sm font-medium">{t('liberoReplaces')}</label>
           {lineupIds.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              Assign the lineup first.
-            </p>
+            <p className="text-xs text-muted-foreground">{t('assignFirst')}</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {lineupIds.map((id) => {
@@ -349,16 +350,16 @@ export default function LineupEditor({
                     }`}
                   >
                     {player.name}
-                    {player.position ? ` · ${player.position}` : ''}
+                    {player.position
+                      ? ` · ${positionLabel(player.position)}`
+                      : ''}
                   </button>
                 )
               })}
             </div>
           )}
           {lineupIds.length > 0 && targets.length === 0 && (
-            <p className="text-xs text-warning">
-              No player selected: the libero will not enter automatically.
-            </p>
+            <p className="text-xs text-warning">{t('noTarget')}</p>
           )}
         </div>
       )}
@@ -367,7 +368,7 @@ export default function LineupEditor({
       {errors.length > 0 && (
         <ul className="space-y-0.5 text-xs text-muted-foreground">
           {errors.map((e) => (
-            <li key={e}>• {e}</li>
+            <li key={e}>• {t(`error.${e}`, { max: MAX_LIBEROS })}</li>
           ))}
         </ul>
       )}

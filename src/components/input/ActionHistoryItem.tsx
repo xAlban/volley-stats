@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
@@ -10,21 +11,12 @@ import {
   DataTypeValues,
   NotionNotation,
   NotionNotationValues,
-  notionNotationLabels,
 } from '@/types'
 import { getNotionColorFromStats } from '@/utils/colors'
+import { QUALITY_KEY, SKILL_KEY } from '@/i18n/keys'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Pencil, X, Check } from 'lucide-react'
-
-const actionShortLabels: Record<DataType, string> = {
-  [DataTypeValues.ATTACK]: 'ATT',
-  [DataTypeValues.SERVE]: 'SER',
-  [DataTypeValues.DEFENSE]: 'DEF',
-  [DataTypeValues.RECEP]: 'REC',
-  [DataTypeValues.BLOCK]: 'BLC',
-  [DataTypeValues.SET]: 'SET',
-}
 
 const allActions: DataType[] = [
   DataTypeValues.ATTACK,
@@ -48,6 +40,9 @@ interface ActionHistoryItemProps {
 
 export default function ActionHistoryItem({ action }: ActionHistoryItemProps) {
   const dispatch = useDispatch()
+  const t = useTranslations('live')
+  const tq = useTranslations('quality')
+  const ts = useTranslations('skillsShort')
   const inputPlayers = useSelector(
     (state: RootState) => state.volley.inputPlayers,
   )
@@ -56,7 +51,9 @@ export default function ActionHistoryItem({ action }: ActionHistoryItemProps) {
   const [editAction, setEditAction] = useState(action.actionType)
   const [editQuality, setEditQuality] = useState(action.quality)
 
-  const qualityLabel = notionNotationLabels[action.actionType][action.quality]
+  const qualityLabel = tq(
+    `${SKILL_KEY[action.actionType]}.${QUALITY_KEY[action.quality]}`,
+  )
   const color = getNotionColorFromStats(action.actionType, action.quality)
 
   const handleSave = () => {
@@ -95,7 +92,7 @@ export default function ActionHistoryItem({ action }: ActionHistoryItemProps) {
         >
           {allActions.map((a) => (
             <option key={a} value={a}>
-              {actionShortLabels[a]}
+              {ts(SKILL_KEY[a])}
             </option>
           ))}
         </NativeSelect>
@@ -108,7 +105,7 @@ export default function ActionHistoryItem({ action }: ActionHistoryItemProps) {
         >
           {allQualities.map((q) => (
             <option key={q} value={q}>
-              {q} — {notionNotationLabels[editAction][q]}
+              {q} — {tq(`${SKILL_KEY[editAction]}.${QUALITY_KEY[q]}`)}
             </option>
           ))}
         </NativeSelect>
@@ -117,6 +114,7 @@ export default function ActionHistoryItem({ action }: ActionHistoryItemProps) {
           variant="ghost"
           size="icon"
           className="h-8 w-8"
+          aria-label={t('saveAction')}
           onClick={handleSave}
         >
           <Check className="h-3.5 w-3.5" />
@@ -149,7 +147,7 @@ export default function ActionHistoryItem({ action }: ActionHistoryItemProps) {
       <span className="min-w-0 flex-1 truncate text-sm">
         <span className="font-medium">{action.player}</span>
         <span className="ml-1.5 rounded-md bg-muted px-1.5 py-0.5 text-[0.75rem] font-semibold text-muted-foreground">
-          {actionShortLabels[action.actionType]}
+          {ts(SKILL_KEY[action.actionType])}
         </span>
         <span className="text-muted-foreground"> · {qualityLabel}</span>
       </span>
@@ -158,6 +156,7 @@ export default function ActionHistoryItem({ action }: ActionHistoryItemProps) {
         variant="ghost"
         size="icon"
         className="h-8 w-8 shrink-0"
+        aria-label={t('editAction')}
         onClick={() => setEditing(true)}
       >
         <Pencil className="h-3.5 w-3.5" />
@@ -166,6 +165,7 @@ export default function ActionHistoryItem({ action }: ActionHistoryItemProps) {
         variant="ghost"
         size="icon"
         className="h-8 w-8 shrink-0 text-destructive hover:text-destructive"
+        aria-label={t('deleteAction')}
         onClick={() => dispatch(removeInputAction(action.id))}
       >
         <X className="h-3.5 w-3.5" />

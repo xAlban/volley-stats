@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -26,20 +27,24 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
-const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-})
+// ---- Built with translated messages ----
+const makeLoginSchema = (v: (key: 'emailInvalid' | 'passwordMin') => string) =>
+  z.object({
+    email: z.string().email(v('emailInvalid')),
+    password: z.string().min(6, v('passwordMin')),
+  })
 
-type LoginValues = z.infer<typeof loginSchema>
+type LoginValues = z.infer<ReturnType<typeof makeLoginSchema>>
 
 export default function LoginPage() {
   const router = useRouter()
+  const t = useTranslations('auth')
+  const v = useTranslations('validation')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   const form = useForm<LoginValues>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(makeLoginSchema(v)),
     defaultValues: { email: '', password: '' },
   })
 
@@ -76,8 +81,8 @@ export default function LoginPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Login</CardTitle>
-        <CardDescription>Sign in to your Volley Stats account</CardDescription>
+        <CardTitle className="text-xl">{t('login.title')}</CardTitle>
+        <CardDescription>{t('login.description')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <Form {...form}>
@@ -90,11 +95,11 @@ export default function LoginPage() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{t('email')}</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
-                      placeholder="you@example.com"
+                      placeholder={t('emailPlaceholder')}
                       {...field}
                     />
                   </FormControl>
@@ -107,7 +112,7 @@ export default function LoginPage() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <FormLabel>{t('password')}</FormLabel>
                   <FormControl>
                     <Input type="password" placeholder="••••••" {...field} />
                   </FormControl>
@@ -119,14 +124,14 @@ export default function LoginPage() {
             {error && <p className="text-sm text-danger">{error}</p>}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? t('login.submitting') : t('login.submit')}
             </Button>
           </form>
         </Form>
 
         <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
           <span className="h-px flex-1 bg-border" />
-          or
+          {t('or')}
           <span className="h-px flex-1 bg-border" />
         </div>
 
@@ -135,18 +140,18 @@ export default function LoginPage() {
           className="w-full"
           onClick={handleGoogleLogin}
         >
-          Continue with Google
+          {t('google')}
         </Button>
       </CardContent>
       <CardFooter className="flex flex-col gap-2 text-sm text-muted-foreground">
         <Link href="/signup" className="hover:text-foreground underline">
-          Don&apos;t have an account? Sign up
+          {t('login.noAccount')}
         </Link>
         <Link
           href="/forgot-password"
           className="hover:text-foreground underline"
         >
-          Forgot your password?
+          {t('login.forgot')}
         </Link>
       </CardFooter>
     </Card>

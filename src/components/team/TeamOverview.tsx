@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -46,16 +47,18 @@ import MetricCard from '@/components/analysis/MetricCard'
 import {
   attackEfficiency,
   killPercent,
-  passPositivity,
+  receptionPositivity,
   serveEfficiency,
   balance,
   bestPlayerByBalance,
 } from '@/utils/metrics'
 
-const teamNameSchema = z.object({
-  name: z.string().min(2, 'Team name must be at least 2 characters'),
-})
-type TeamNameValues = z.infer<typeof teamNameSchema>
+// ---- Built with the translated message ----
+const makeTeamNameSchema = (minMessage: string) =>
+  z.object({
+    name: z.string().min(2, minMessage),
+  })
+type TeamNameValues = z.infer<ReturnType<typeof makeTeamNameSchema>>
 
 interface Props {
   team: TeamInfo
@@ -67,6 +70,9 @@ export default function TeamOverview({ team, onDeleted }: Props) {
     (state: RootState) => state.volley,
   )
   const dispatch = useDispatch()
+  const t = useTranslations('teamOverview')
+  const tm = useTranslations('metrics')
+  const tc = useTranslations('common')
   const isAdmin = team.role === 'admin'
   const [archiving, setArchiving] = useState(false)
 
@@ -88,7 +94,7 @@ export default function TeamOverview({ team, onDeleted }: Props) {
   const [deleting, setDeleting] = useState(false)
 
   const form = useForm<TeamNameValues>({
-    resolver: zodResolver(teamNameSchema),
+    resolver: zodResolver(makeTeamNameSchema(t('nameMin'))),
     defaultValues: { name: team.name },
   })
 
@@ -96,7 +102,7 @@ export default function TeamOverview({ team, onDeleted }: Props) {
     () => ({
       atkEff: attackEfficiency(teamRows),
       killPct: killPercent(teamRows),
-      passPos: passPositivity(teamRows),
+      recPos: receptionPositivity(teamRows),
       srvEff: serveEfficiency(teamRows),
       balance: balance(teamRows),
     }),
@@ -109,7 +115,7 @@ export default function TeamOverview({ team, onDeleted }: Props) {
   async function onUpdateName(values: TeamNameValues) {
     try {
       await updateTeamName(team.id, values.name)
-      setMessage('Team name updated')
+      setMessage(t('nameUpdated'))
       setError(null)
       setTimeout(() => setMessage(null), 3000)
     } catch (e) {
@@ -139,7 +145,7 @@ export default function TeamOverview({ team, onDeleted }: Props) {
 
   async function handleDelete() {
     if (confirmName.trim() !== team.name) {
-      setError('Team name does not match')
+      setError(t('nameMismatch'))
       return
     }
     setDeleting(true)
@@ -171,15 +177,14 @@ export default function TeamOverview({ team, onDeleted }: Props) {
       {/* ---- Archived team notice ---- */}
       {team.archivedAt && (
         <div className="glass-inset rounded-xl p-3 text-sm text-muted-foreground">
-          This team is archived: its matches and stats are hidden from the
-          statistics and match input.
-          {isAdmin ? ' Unarchive it below to restore them.' : ''}
+          {t('archivedNotice')}
+          {isAdmin ? t('archivedNoticeAdmin') : ''}
         </div>
       )}
 
       <Card>
         <CardHeader>
-          <CardTitle>Team Info</CardTitle>
+          <CardTitle>{t('infoTitle')}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {isAdmin ? (
@@ -193,7 +198,7 @@ export default function TeamOverview({ team, onDeleted }: Props) {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Team name</FormLabel>
+                      <FormLabel>{t('teamName')}</FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -202,19 +207,21 @@ export default function TeamOverview({ team, onDeleted }: Props) {
                   )}
                 />
                 <Button type="submit" className="w-fit">
-                  Update name
+                  {t('updateName')}
                 </Button>
               </form>
             </Form>
           ) : (
             <div>
-              <p className="text-sm text-muted-foreground">Team name</p>
+              <p className="text-sm text-muted-foreground">{t('teamName')}</p>
               <p className="font-medium">{team.name}</p>
             </div>
           )}
 
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Invite code:</span>
+            <span className="text-sm text-muted-foreground">
+              {t('inviteCode')}
+            </span>
             <code className="glass-inset rounded-lg px-2 py-1 text-sm">
               {team.inviteCode}
             </code>
@@ -222,6 +229,7 @@ export default function TeamOverview({ team, onDeleted }: Props) {
               variant="ghost"
               size="icon"
               className="h-7 w-7"
+              aria-label={t('copyInvite')}
               onClick={copyInviteCode}
             >
               {copied ? (
@@ -237,21 +245,21 @@ export default function TeamOverview({ team, onDeleted }: Props) {
       {/* ---- KPI tiles: add new StatTiles here ---- */}
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
         <StatTile
-          label="Total stats"
+          label={t('totalStats')}
           value={teamRows.length}
-          hint="recorded actions"
+          hint={t('recordedActions')}
           icon={<BarChart3 />}
         />
         <StatTile
-          label="Players"
+          label={t('players')}
           value={teamRoster.length}
-          hint="in roster"
+          hint={t('inRoster')}
           icon={<Users />}
         />
         <StatTile
-          label="Matches"
+          label={t('matches')}
           value={teamMatches.size}
-          hint="recorded matches"
+          hint={t('recordedMatches')}
           icon={<Trophy />}
           className="col-span-2 lg:col-span-1"
         />
@@ -260,44 +268,44 @@ export default function TeamOverview({ team, onDeleted }: Props) {
       {teamRows.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Team Performance</CardTitle>
-            <CardDescription>{mvp && `MVP: ${mvp}`}</CardDescription>
+            <CardTitle>{t('performanceTitle')}</CardTitle>
+            <CardDescription>{mvp && t('mvp', { name: mvp })}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
               <MetricCard
-                label="Atk Eff"
+                label={tm('atkEff.label')}
                 value={metrics.atkEff}
                 format="percent"
-                description="(Kills - Errors) / Total attacks"
+                description={tm('atkEff.description')}
                 thresholds={{ green: 0.2, yellow: 0.1 }}
               />
               <MetricCard
-                label="Kill %"
+                label={tm('kill.label')}
                 value={metrics.killPct}
                 format="percent"
-                description="Kills / Total attacks"
+                description={tm('kill.description')}
                 thresholds={{ green: 0.4, yellow: 0.25 }}
               />
               <MetricCard
-                label="Pass+"
-                value={metrics.passPos}
+                label={tm('recPos.label')}
+                value={metrics.recPos}
                 format="percent"
-                description="(Perfect + Good) / Total receptions"
+                description={tm('recPos.description')}
                 thresholds={{ green: 0.6, yellow: 0.45 }}
               />
               <MetricCard
-                label="Srv Eff"
+                label={tm('srvEff.label')}
                 value={metrics.srvEff}
                 format="percent"
-                description="(Aces - Errors) / Total serves"
+                description={tm('srvEff.description')}
                 thresholds={{ green: 0.1, yellow: 0.0 }}
               />
               <MetricCard
-                label="Balance"
+                label={tm('balance.label')}
                 value={metrics.balance}
                 format="percent"
-                description="(Positive - Negative) / Total actions. ++ or + = +1, - = -1, error / = -1.5"
+                description={tm('balance.description')}
                 thresholds={{ green: 0.05, yellow: -0.1 }}
               />
             </div>
@@ -310,12 +318,12 @@ export default function TeamOverview({ team, onDeleted }: Props) {
         <Card>
           <CardHeader>
             <CardTitle>
-              {team.archivedAt ? 'Archived team' : 'Archive'}
+              {team.archivedAt ? t('archivedTitle') : t('archiveTitle')}
             </CardTitle>
             <CardDescription>
               {team.archivedAt
-                ? 'Restore the team to show its matches and stats again.'
-                : 'Hide this team and all its matches from the statistics and match input, for every member. Nothing is deleted and it can be restored.'}
+                ? t('archivedDescription')
+                : t('archiveDescription')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -330,7 +338,7 @@ export default function TeamOverview({ team, onDeleted }: Props) {
               ) : (
                 <Archive className="h-4 w-4" />
               )}
-              {team.archivedAt ? 'Unarchive team' : 'Archive team'}
+              {team.archivedAt ? t('unarchive') : t('archive')}
             </Button>
           </CardContent>
         </Card>
@@ -340,11 +348,8 @@ export default function TeamOverview({ team, onDeleted }: Props) {
       {isAdmin && (
         <Card className="border-danger/40">
           <CardHeader>
-            <CardTitle className="text-danger">Danger zone</CardTitle>
-            <CardDescription>
-              Deleting the team will permanently remove every player, match,
-              member and stat row. This cannot be undone.
-            </CardDescription>
+            <CardTitle className="text-danger">{t('dangerTitle')}</CardTitle>
+            <CardDescription>{t('dangerDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             {!confirmOpen ? (
@@ -354,12 +359,15 @@ export default function TeamOverview({ team, onDeleted }: Props) {
                 onClick={() => setConfirmOpen(true)}
               >
                 <Trash2 className="h-4 w-4" />
-                Delete team
+                {t('deleteTeam')}
               </Button>
             ) : (
               <div className="flex flex-col gap-2">
                 <p className="text-sm">
-                  Type <strong>{team.name}</strong> to confirm deletion.
+                  {t.rich('confirmPrompt', {
+                    name: team.name,
+                    strong: (chunks) => <strong>{chunks}</strong>,
+                  })}
                 </p>
                 <Input
                   value={confirmName}
@@ -372,7 +380,7 @@ export default function TeamOverview({ team, onDeleted }: Props) {
                     disabled={deleting || confirmName.trim() !== team.name}
                     onClick={handleDelete}
                   >
-                    {deleting ? 'Deleting…' : 'Confirm delete'}
+                    {deleting ? t('deleting') : t('confirmDelete')}
                   </Button>
                   <Button
                     variant="ghost"
@@ -381,7 +389,7 @@ export default function TeamOverview({ team, onDeleted }: Props) {
                       setConfirmName('')
                     }}
                   >
-                    Cancel
+                    {tc('cancel')}
                   </Button>
                 </div>
               </div>

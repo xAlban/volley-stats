@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslations } from 'next-intl'
 import { RootState } from '@/store/store'
 import { setSupabaseData } from '@/store/volleySlice'
 import { fetchSupabaseData } from '@/app/actions/supabase'
@@ -10,6 +11,7 @@ import SupabaseChartPanel from '@/components/layout/SupabaseChartPanel'
 
 export default function ChartsSection() {
   const dispatch = useDispatch()
+  const t = useTranslations('sections.charts')
   const supabaseRows = useSelector(
     (state: RootState) => state.volley.supabaseRows,
   )
@@ -23,10 +25,7 @@ export default function ChartsSection() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <FilterLayout
-      title="Charts"
-      description="Action quality by player across attack, defense, serve, reception and block."
-    >
+    <FilterLayout title={t('title')} description={t('description')}>
       <SupabaseChartPanel />
     </FilterLayout>
   )

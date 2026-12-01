@@ -1,0 +1,732 @@
+{
+  "actionGrid": {
+    "rulesLabel": "Rating rules"
+  },
+  "app": {
+    "description": "Volleyball statistics analyzer"
+  },
+  "auth": {
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "or": "or",
+    "google": "Continue with Google",
+    "login": {
+      "title": "Log in",
+      "description": "Sign in to your Volley Stats account",
+      "submitting": "Signing in...",
+      "submit": "Sign in",
+      "noAccount": "Don't have an account? Sign up",
+      "forgot": "Forgot your password?"
+    },
+    "signup": {
+      "title": "Create account",
+      "description": "Sign up for Volley Stats",
+      "username": "Username",
+      "usernamePlaceholder": "Your display name",
+      "confirmPassword": "Confirm password",
+      "submitting": "Creating account...",
+      "submit": "Create account",
+      "haveAccount": "Already have an account? Sign in"
+    },
+    "forgot": {
+      "title": "Reset password",
+      "description": "Enter your email to receive a password reset link",
+      "sent": "Check your email for a password reset link.",
+      "submitting": "Sending...",
+      "submit": "Send reset link",
+      "back": "Back to login"
+    }
+  },
+  "common": {
+    "loading": "Loading...",
+    "refresh": "Refresh",
+    "all": "All",
+    "clear": "Clear",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "notAvailable": "N/A",
+    "noDataTitle": "No data yet",
+    "noDataDescription": "Click Refresh in the filters to load your stats.",
+    "filters": "Filters",
+    "about": "About {label}",
+    "fetchError": "Failed to fetch data"
+  },
+  "createJoin": {
+    "title": "Add another team",
+    "description": "Create a new team or join one"
+  },
+  "filters": {
+    "match": "Match",
+    "allMatches": "All matches",
+    "players": "Players",
+    "teams": "Teams"
+  },
+  "language": {
+    "label": "Language",
+    "auto": "Automatic (browser language)",
+    "saveError": "Could not save the language"
+  },
+  "lineup": {
+    "serveFirst": "Your team serves first?",
+    "yes": "YES",
+    "no": "NO",
+    "help": "Tap a position, then a player. Tap the selected position again to clear it. The libero is not part of the lineup: they enter automatically in the back row.",
+    "back": "Back",
+    "startsIn": "Starts in {rotation}",
+    "rotateLineup": "Rotate lineup",
+    "rotate": "Rotate",
+    "referenceBadge": "S",
+    "assignTo": "Assign to P{position}",
+    "referenceTitle": "Rotation reference",
+    "referenceChoose": "No single setter in the lineup: choose the player rotations are based on (S1 = this player at P1).",
+    "referenceAuto": "Rotations are based on the setter (S1 = setter at P1). Tap another player to change.",
+    "libero": "Libero",
+    "liberoMax": "(max {max}, for this set)",
+    "noBenchLeft": "No player left on the bench.",
+    "rosterLibero": " (roster L)",
+    "liberoReplaces": "Libero replaces",
+    "assignFirst": "Assign the lineup first.",
+    "noTarget": "No player selected: the libero will not enter automatically.",
+    "error": {
+      "fillAll": "Fill all 6 positions",
+      "liberoInLineup": "A libero cannot be in the starting lineup",
+      "maxLiberos": "Max {max} liberos",
+      "chooseReference": "Choose the rotation reference (setter)"
+    }
+  },
+  "live": {
+    "bench": "Bench",
+    "subs": "Subs: {used}/{max}",
+    "noBench": "No bench players",
+    "substituteLabel": "Substitute {name}",
+    "subTitle": "Substitute P{position}",
+    "subTitlePlayer": "Substitute P{position} — {name}",
+    "subDescription": "Subs used: {used}/{max}. Libero replacements don't count.",
+    "noBenchSheet": "No players on bench.",
+    "sub": "Sub",
+    "backFromLibero": "Back from libero",
+    "libero": "Libero",
+    "subReason": {
+      "onlyReplaced": "Only the replaced player",
+      "liberoOnCourt": "Libero already on court",
+      "frontRow": "Front row",
+      "cannotServe": "Cannot serve",
+      "replacedByLibero": "Replaced by libero",
+      "noSubsLeft": "No subs left"
+    },
+    "rotation": "Rotation: S{position}",
+    "toggleServing": "Toggle serving team",
+    "serving": "Serving",
+    "receiving": "Receiving",
+    "rotate": "Rotate (manual correction)",
+    "substituteAt": "Substitute at P{position}",
+    "liberoSuffix": " (L)",
+    "liberoFor": "for {name}",
+    "empty": "Empty",
+    "home": "Home",
+    "opponent": "Opponent",
+    "opponentShort": "OPP",
+    "live": "LIVE",
+    "set": "SET {number}",
+    "sets": "SETS: {count}",
+    "teamPoint": "Point for {team}",
+    "opponentPoint": "Point for {team}",
+    "editScore": "Edit score",
+    "setsScore": "Sets: {won} - {lost}",
+    "removePoint": "Remove a point",
+    "addPoint": "Add a point",
+    "history": "History ({count})",
+    "historyEmpty": "Tap the grid to record actions",
+    "matchOver": "MATCH OVER",
+    "undo": "Undo",
+    "end": "End",
+    "discardConfirm": "Discard {actions, plural, one {# action} other {# actions}} and {points, plural, one {# point} other {# points}}?",
+    "discard": "Discard",
+    "currentRotation": "Current rotation",
+    "submit": "Submit all ({count, plural, one {# action} other {# actions}})",
+    "setLineupTitle": "Set {number} lineup",
+    "setEnded": "Set {number} ended {team}-{opponent}. ",
+    "setLineupDescription": "Confirm the starting lineup for the next set.",
+    "undoLastPoint": "Undo last point",
+    "startSet": "Start set {number}",
+    "saveAction": "Save action",
+    "editAction": "Edit action",
+    "deleteAction": "Delete action"
+  },
+  "matches": {
+    "confirmDelete": "Delete this match and all its actions?",
+    "title": "Matches ({count})",
+    "description": "Reassign, archive (hidden from stats, can be restored) or delete matches.",
+    "empty": "No matches yet. Create one from the Input section.",
+    "opponent": "Opponent",
+    "matchDate": "Match date",
+    "actions": "· {count, plural, one {# action} other {# actions}}",
+    "legacyTitle": "Recorded before setter-based rotations: counted in player stats, not in rotation analysis",
+    "legacy": "Legacy",
+    "editTitle": "Edit opponent and date",
+    "editLabel": "Edit match",
+    "reassignLabel": "Reassign match to team",
+    "archiveTitle": "Archive: hide from statistics",
+    "archiveLabel": "Archive match",
+    "deleteLabel": "Delete match",
+    "archived": "Archived ({count})",
+    "unarchive": "Unarchive"
+  },
+  "members": {
+    "roleUpdated": "Role updated",
+    "left": "Left team",
+    "title": "Members ({count})",
+    "description": "Team members and their roles",
+    "you": "(you)",
+    "role": {
+      "admin": "admin",
+      "member": "member"
+    },
+    "demote": "Demote",
+    "promote": "Promote",
+    "leave": "Leave team"
+  },
+  "metrics": {
+    "atkEff": {
+      "label": "Atk. eff.",
+      "description": "(Kills − Errors) / Total attacks"
+    },
+    "kill": {
+      "label": "Kill %",
+      "description": "Kills / Total attacks"
+    },
+    "recPos": {
+      "label": "Rec. pos.",
+      "description": "(Perfect + Good) / Total receptions"
+    },
+    "recPerf": {
+      "label": "Rec. perfect",
+      "description": "Perfect receptions / Total receptions"
+    },
+    "srvEff": {
+      "label": "Serve eff.",
+      "description": "(Aces − Errors) / Total serves"
+    },
+    "plusMinus": {
+      "label": "+/−",
+      "description": "Points won (++ on attack, serve, block) minus errors (/) on every skill"
+    },
+    "balance": {
+      "label": "Balance",
+      "description": "(Positive − Negative) / Total actions, all skills. ++ or + = +1, − = −1, error / = −1.5"
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "team": "Team",
+    "charts": "Charts",
+    "analysis": "Analysis",
+    "input": "Input",
+    "profile": "Profile"
+  },
+  "positions": {
+    "placeholder": "Pos",
+    "OH": {
+      "short": "OH",
+      "name": "Outside hitter"
+    },
+    "MB": {
+      "short": "MB",
+      "name": "Middle blocker"
+    },
+    "S": {
+      "short": "S",
+      "name": "Setter"
+    },
+    "OP": {
+      "short": "OP",
+      "name": "Opposite"
+    },
+    "L": {
+      "short": "L",
+      "name": "Libero"
+    },
+    "DS": {
+      "short": "DS",
+      "name": "Defensive specialist"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "description": "Your account, appearance, language and security.",
+    "loading": "Loading profile...",
+    "updated": "Profile updated",
+    "teamCreated": "Team created",
+    "teamJoined": "Joined team",
+    "passwordUpdated": "Password updated",
+    "username": "Username",
+    "appearanceTitle": "Appearance",
+    "appearanceDescription": "Choose a light or dark theme, or follow your system.",
+    "languageTitle": "Language",
+    "languageDescription": "Choose the app language. Automatic follows your browser language.",
+    "teamsTitle": "Teams",
+    "teamsCount": "You are in {count, plural, one {# team} other {# teams}}",
+    "manageTeams": "Manage teams",
+    "getStartedTitle": "Get started",
+    "getStartedDescription": "Create a team or join one with an invite code",
+    "createTeam": "Create a team",
+    "teamNamePlaceholder": "Team name",
+    "createTeamButton": "Create team",
+    "joinTeam": "Join a team",
+    "inviteCodePlaceholder": "Invite code",
+    "joinTeamButton": "Join team",
+    "passwordTitle": "Change password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "updatePassword": "Update password",
+    "logout": "Log out"
+  },
+  "progression": {
+    "focus": {
+      "title": "Training focus",
+      "descriptionPlayer": "Clear changes over the last matches and clear gaps vs the rest of the team (≥90% confidence, enough actions). All statistics are checked, not only the selected ones.",
+      "descriptionTeam": "Clear changes over the last matches (≥90% confidence, enough actions). All statistics are checked, not only the selected ones.",
+      "strengths": "Strengths",
+      "workOn": "Work on",
+      "emptyConcerns": "Nothing stands out: differences are within normal match-to-match variation.",
+      "emptyStrengths": "No clear improvement or advantage yet.",
+      "trendBetter": "{label}: getting better",
+      "trendWorse": "{label}: getting worse",
+      "trendText": "{previous} → {recent} ({delta}), last 3 matches vs 3 before · {nRecent} / {nPrevious}",
+      "teamBetter": "{label}: better than team",
+      "teamWorse": "{label}: worse than team",
+      "teamText": "{mine} vs team {team} ({delta}) · {n}"
+    },
+    "trend": {
+      "notEnough": "Not enough data",
+      "notEnoughTitle": "Needs at least 4 matches with enough actions",
+      "stable": "Stable",
+      "title": "Last 3 matches vs 3 before ({nRecent} / {nPrevious})",
+      "matches": "{count, plural, one {# match} other {# matches}}",
+      "withinVariation": " · change {delta} is within normal variation"
+    },
+    "series": {
+      "noData": "No data",
+      "lowSample": "Low sample (under {min} {noun}): not counted in averages",
+      "rolling": "3-match average: {value}",
+      "latest": "Latest",
+      "average": "Average",
+      "noneRecorded": "No {noun} recorded in this period.",
+      "result": "{won}-{lost} {outcome, select, win {W} other {L}}"
+    },
+    "compare": {
+      "title": "{label}: player comparison",
+      "description": "{description}. Hollow points have fewer than {min} {noun} and are not connected.",
+      "avg": "avg {value} · {count}",
+      "noneCounted": "no {noun} counted",
+      "low": ", low"
+    },
+    "panel": {
+      "noMatchesTitle": "No matches to show yet",
+      "noMatchesDescription": "Record or import matches to see how statistics evolve over time.",
+      "team": "Team",
+      "view": "View",
+      "viewStats": "Statistics",
+      "viewCompare": "Compare players",
+      "who": "Who",
+      "wholeTeam": "Whole team",
+      "playerOption": "{name} · {count, plural, one {# action} other {# actions}}",
+      "statistic": "Statistic",
+      "period": "Period",
+      "last5": "Last 5",
+      "last10": "Last 10",
+      "all": "All",
+      "rolling": "3-match average",
+      "selected": "{count}/{max} selected. Hollow points: too few actions in that match, not counted in averages or trends.",
+      "teamOnly": " Team statistics (side-out, break-point) only exist for matches recorded with the rally log.",
+      "players": "Players",
+      "lowMatches": "Only {count, plural, one {# match} other {# matches}} in this period: trends need at least 4.",
+      "pickStatsTitle": "Pick statistics to chart",
+      "pickStatsDescription": "Toggle the statistics above to see their evolution.",
+      "pickPlayersTitle": "Pick players to compare",
+      "pickPlayersDescription": "Select up to {max} players above."
+    }
+  },
+  "quality": {
+    "attack": {
+      "pp": "Kill",
+      "p": "Good",
+      "m": "Too easy",
+      "err": "Error"
+    },
+    "serve": {
+      "pp": "Ace",
+      "p": "Good",
+      "m": "Too easy",
+      "err": "Error"
+    },
+    "defense": {
+      "pp": "Perfect",
+      "p": "Attackable",
+      "m": "Not attackable",
+      "err": "Error"
+    },
+    "reception": {
+      "pp": "Perfect",
+      "p": "Good",
+      "m": "Bad",
+      "err": "Error"
+    },
+    "block": {
+      "pp": "Kill",
+      "p": "Touch",
+      "m": "Poor",
+      "err": "Error"
+    },
+    "set": {
+      "pp": "Perfect",
+      "p": "Good",
+      "m": "Bad",
+      "err": "Error"
+    }
+  },
+  "ratingRules": {
+    "title": "Rating rules",
+    "description": "Rate by what happens on the next touch, not by how the action looked.",
+    "reception": {
+      "pp": "Setter can set every option, middle included, moving 1 step max",
+      "p": "Setter can set at least 2 hitters, but not the middle",
+      "m": "Only a high ball to one hitter, someone else must set, or free ball back",
+      "err": "Ace, or overpass attacked directly by the opponent"
+    },
+    "serve": {
+      "intro": "Mirror of the opponent's reception",
+      "pp": "Ace, or reception the opponent cannot play",
+      "p": "Opponent's reception would be a - (high ball only or free ball back)",
+      "m": "Opponent's reception would be a + or ++",
+      "err": "Service error"
+    },
+    "attack": {
+      "pp": "Point, block-out included",
+      "p": "Opponent digs but cannot attack fast (high ball or free ball)",
+      "m": "Opponent digs and attacks normally, or we are blocked and cover",
+      "err": "Out, net, violation, or blocked for a point"
+    },
+    "defense": {
+      "intro": "Only rate when the player touches the ball",
+      "p": "After the dig our team can attack (a high ball counts)",
+      "m": "Touched, but no attack possible (dead ball or free ball back)"
+    },
+    "block": {
+      "pp": "Block that scores the point"
+    },
+    "set": {
+      "pp": "Hitter faces 1 blocker or none",
+      "p": "Hitter can swing hard against a formed block",
+      "m": "Hitter has to adapt (tip, roll shot)",
+      "err": "Ball-handling fault or unhittable set"
+    }
+  },
+  "roster": {
+    "nameRequired": "Player name required",
+    "added": "Player added",
+    "deactivated": "Player deactivated",
+    "activated": "Player activated",
+    "removed": "Player removed",
+    "addTitle": "Add player",
+    "namePlaceholder": "Player name",
+    "libero": "Libero",
+    "activeTitle": "Active players ({count})",
+    "activeDescription": "Players available for match tracking",
+    "noActive": "No active players.",
+    "addAbove": " Add players above.",
+    "inactiveTitle": "Inactive players ({count})",
+    "activate": "Activate player",
+    "remove": "Remove player",
+    "editDetails": "Edit player details",
+    "deactivate": "Deactivate player",
+    "addButton": "Add player"
+  },
+  "rotationAnalysis": {
+    "sideOut": "Side-out",
+    "setterBadge": "S",
+    "liberoSuffix": " (L)",
+    "rallies": "{count, plural, one {# rally} other {# rallies}}",
+    "noDataTitle": "No rotation data for this selection",
+    "noDataDescription": "Legacy matches (recorded before rotation tracking by setter) are not included here, but still count in the player stats.",
+    "legacy": "{count, plural, one {# action} other {# actions}} from legacy matches are not included in the rotation analysis.",
+    "lineupTitle": "Lineup per rotation",
+    "lineupDescription": "Who stood where in each rotation (S1 = setter at P1). Several names on a spot show the share of rallies each player was there.",
+    "breakdownTitle": "Rotation breakdown",
+    "breakdownDescription": "Points scored, errors and attack quality per setter rotation (selected players).",
+    "colRotation": "Rot.",
+    "colActions": "Actions",
+    "colPoints": "Points",
+    "colErrors": "Errors",
+    "colAtkEff": "Atk. eff.",
+    "colKill": "Kill %",
+    "soBpTitle": "Side-out & break-point",
+    "soBpAbout": "About side-out and break-point",
+    "soBpHelp": "Side-out = points won while receiving. Break-point = points won while serving. Based on every point played, including points added manually on the scoreboard.",
+    "breakPoint": "Break-point",
+    "manual": "Manual points: {team} for us, {opponent} for the opponent",
+    "colSideOut": "Side-out",
+    "colBreakPoint": "Break-pt"
+  },
+  "rotationName": {
+    "short": "S{number}"
+  },
+  "sections": {
+    "charts": {
+      "title": "Charts",
+      "description": "Action quality by player across attack, defense, serve, reception and block."
+    },
+    "analysis": {
+      "title": "Analysis",
+      "description": "Progression over time, efficiency per player and per setter rotation.",
+      "tabProgression": "Progression",
+      "tabPlayers": "By player",
+      "tabRotation": "By rotation"
+    },
+    "home": {
+      "title": "Home",
+      "description": "Your teams at a glance.",
+      "loading": "Loading data...",
+      "noTeamTitle": "You are not part of any team yet",
+      "noTeamDescription": "Create a team or join one with an invite code to start tracking stats.",
+      "getStarted": "Get started",
+      "yourTeams": "Your teams",
+      "matches": "{count, plural, one {match} other {matches}}",
+      "players": "{count, plural, one {player} other {players}}",
+      "actions": "{count, plural, one {action} other {actions}}",
+      "mvp": "MVP: {name}",
+      "role": {
+        "admin": "admin",
+        "member": "member"
+      }
+    },
+    "team": {
+      "title": "Teams",
+      "description": "Manage your teams, matches, roster and members.",
+      "archivedSuffix": " (archived)",
+      "loading": "Loading team data...",
+      "tabOverview": "Overview",
+      "tabMatches": "Matches",
+      "tabRoster": "Roster",
+      "tabMembers": "Members"
+    }
+  },
+  "setup": {
+    "noTeam": "Join or create a team first from the Team section.",
+    "titleMatch": "New match",
+    "titlePlayers": "Select players",
+    "titleLineup": "Starting lineup",
+    "step": "Step {step} of 3",
+    "team": "Team",
+    "match": "Match",
+    "newMatch": "+ Create new match",
+    "legacySuffix": " · legacy",
+    "opponent": "Opponent",
+    "opponentPlaceholder": "Opponent team name",
+    "date": "Date",
+    "nextPlayers": "Next: select players",
+    "playersCount": "Players ({count} selected, min 6)",
+    "deselectAll": "Deselect all",
+    "selectAll": "Select all",
+    "loadingPlayers": "Loading players...",
+    "noPlayers": "No active players in roster. Add players below or in the Team section.",
+    "newPlayerPlaceholder": "Add new player",
+    "libero": "Libero",
+    "addPlayer": "Add player",
+    "back": "Back",
+    "nextLineup": "Next: lineup",
+    "start": "Start ({count}/6)"
+  },
+  "skills": {
+    "attack": "Attack",
+    "serve": "Serve",
+    "defense": "Defense",
+    "reception": "Reception",
+    "block": "Block",
+    "set": "Set"
+  },
+  "skillsShort": {
+    "attack": "ATT",
+    "serve": "SER",
+    "defense": "DEF",
+    "reception": "REC",
+    "block": "BLC",
+    "set": "SET"
+  },
+  "stats": {
+    "groups": {
+      "attack": "Attack",
+      "serve": "Serve",
+      "reception": "Reception",
+      "defense": "Defense",
+      "block": "Block",
+      "set": "Set",
+      "overall": "Overall",
+      "team": "Points"
+    },
+    "nouns": {
+      "attacks": "{count, plural, one {# attack} other {# attacks}}",
+      "serves": "{count, plural, one {# serve} other {# serves}}",
+      "receptions": "{count, plural, one {# reception} other {# receptions}}",
+      "digs": "{count, plural, one {# dig} other {# digs}}",
+      "blocks": "{count, plural, one {# block} other {# blocks}}",
+      "sets": "{count, plural, one {# set} other {# sets}}",
+      "actions": "{count, plural, one {# action} other {# actions}}",
+      "receivingRallies": "{count, plural, one {# receiving rally} other {# receiving rallies}}",
+      "servingRallies": "{count, plural, one {# serving rally} other {# serving rallies}}",
+      "rallies": "{count, plural, one {# rally} other {# rallies}}"
+    },
+    "nounsBare": {
+      "attacks": "attacks",
+      "serves": "serves",
+      "receptions": "receptions",
+      "digs": "digs",
+      "blocks": "blocks",
+      "sets": "sets",
+      "actions": "actions",
+      "receivingRallies": "receiving rallies",
+      "servingRallies": "serving rallies",
+      "rallies": "rallies"
+    },
+    "detail": {
+      "quality": "{pp} ++ · {p} + · {m} - · {err} / of {total}",
+      "rallies": "{won} won of {total}",
+      "points": "{count, plural, one {# point} other {# points}}"
+    },
+    "delta": {
+      "points": "{sign}{value} pts",
+      "perMatch": "{sign}{value} /match"
+    },
+    "attack_eff": {
+      "label": "Attack efficiency",
+      "description": "(kills − errors) / attacks"
+    },
+    "attack_kill": {
+      "label": "Kill %",
+      "description": "kills / attacks"
+    },
+    "attack_error": {
+      "label": "Attack error %",
+      "description": "errors / attacks"
+    },
+    "serve_eff": {
+      "label": "Serve efficiency",
+      "description": "(aces − errors) / serves"
+    },
+    "serve_ace": {
+      "label": "Ace %",
+      "description": "aces / serves"
+    },
+    "serve_error": {
+      "label": "Serve error %",
+      "description": "errors / serves"
+    },
+    "rec_rating": {
+      "label": "Reception rating",
+      "description": "average on a 0–3 scale (++ 3, + 2, - 1, / 0)"
+    },
+    "rec_positive": {
+      "label": "Positive reception %",
+      "description": "(++ and +) / receptions"
+    },
+    "rec_perfect": {
+      "label": "Perfect reception %",
+      "description": "++ / receptions"
+    },
+    "rec_error": {
+      "label": "Reception error %",
+      "description": "errors / receptions"
+    },
+    "def_positive": {
+      "label": "Dig success %",
+      "description": "digs our team could attack / digs touched (older ++ count as success, / as fail)"
+    },
+    "block_points": {
+      "label": "Block points",
+      "description": "kill blocks per match (depends on playing time)"
+    },
+    "set_positive": {
+      "label": "Positive set %",
+      "description": "(++ and +) / sets"
+    },
+    "set_error": {
+      "label": "Set error %",
+      "description": "errors / sets"
+    },
+    "balance": {
+      "label": "Balance",
+      "description": "(positive − negative) / actions, all skills. ++ or + = +1, - = −1, / = −1.5"
+    },
+    "plus_minus": {
+      "label": "+/−",
+      "description": "points won (++ on attack, serve, block) minus errors, per match"
+    },
+    "errors": {
+      "label": "Errors",
+      "description": "errors (/) on any skill, per match"
+    },
+    "sideout": {
+      "label": "Side-out %",
+      "description": "points won while receiving"
+    },
+    "breakpoint": {
+      "label": "Break-point %",
+      "description": "points won while serving"
+    },
+    "opp_errors": {
+      "label": "Points from opponent errors",
+      "description": "points added manually on the scoreboard for us"
+    }
+  },
+  "teamOverview": {
+    "nameMin": "Team name must be at least 2 characters",
+    "nameUpdated": "Team name updated",
+    "nameMismatch": "Team name does not match",
+    "archivedNotice": "This team is archived: its matches and stats are hidden from the statistics and match input.",
+    "archivedNoticeAdmin": " Unarchive it below to restore them.",
+    "infoTitle": "Team info",
+    "teamName": "Team name",
+    "updateName": "Update name",
+    "inviteCode": "Invite code:",
+    "copyInvite": "Copy invite code",
+    "totalStats": "Total stats",
+    "recordedActions": "recorded actions",
+    "players": "Players",
+    "inRoster": "in roster",
+    "matches": "Matches",
+    "recordedMatches": "recorded matches",
+    "performanceTitle": "Team performance",
+    "mvp": "MVP: {name}",
+    "archivedTitle": "Archived team",
+    "archiveTitle": "Archive",
+    "archivedDescription": "Restore the team to show its matches and stats again.",
+    "archiveDescription": "Hide this team and all its matches from the statistics and match input, for every member. Nothing is deleted and it can be restored.",
+    "unarchive": "Unarchive team",
+    "archive": "Archive team",
+    "dangerTitle": "Danger zone",
+    "dangerDescription": "Deleting the team will permanently remove every player, match, member and stat row. This cannot be undone.",
+    "deleteTeam": "Delete team",
+    "confirmPrompt": "Type <strong>{name}</strong> to confirm deletion.",
+    "deleting": "Deleting…",
+    "confirmDelete": "Confirm delete"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "validation": {
+    "usernameMin": "Username must be at least 2 characters",
+    "teamNameMin": "Team name must be at least 2 characters",
+    "inviteCodeRequired": "Enter an invite code",
+    "passwordMin": "Password must be at least 6 characters",
+    "passwordMismatch": "Passwords do not match",
+    "emailInvalid": "Enter a valid email address",
+    "passwordRequired": "Enter your password"
+  }
+}

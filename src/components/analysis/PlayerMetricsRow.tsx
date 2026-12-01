@@ -1,12 +1,13 @@
 'use client'
 
 import { useMemo } from 'react'
+import { useTranslations } from 'next-intl'
 import { NotionDataRow } from '@/types'
 import {
   attackEfficiency,
   killPercent,
-  passPositivity,
-  passPerfect,
+  receptionPositivity,
+  receptionPerfect,
   serveEfficiency,
   plusMinus,
   balance,
@@ -23,13 +24,14 @@ export default function PlayerMetricsRow({
   playerName,
   rows,
 }: PlayerMetricsRowProps) {
+  const t = useTranslations('metrics')
   // ---- Compute all 7 metrics from player rows ----
   const metrics = useMemo(
     () => ({
       atkEff: attackEfficiency(rows),
       kill: killPercent(rows),
-      passPos: passPositivity(rows),
-      passPerf: passPerfect(rows),
+      recPos: receptionPositivity(rows),
+      recPerf: receptionPerfect(rows),
       srvEff: serveEfficiency(rows),
       pm: plusMinus(rows),
       balance: balance(rows),
@@ -41,51 +43,51 @@ export default function PlayerMetricsRow({
     <ChartCard title={playerName}>
       <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 sm:gap-2 lg:grid-cols-7">
         <MetricCard
-          label="ATK Eff."
+          label={t('atkEff.label')}
           value={metrics.atkEff}
           format="percent"
-          description="(Kills − Errors − Bad) / Total attacks"
+          description={t('atkEff.description')}
           thresholds={{ green: 0.3, yellow: 0.15 }}
         />
         <MetricCard
-          label="Kill %"
+          label={t('kill.label')}
           value={metrics.kill}
           format="percent"
-          description="Kills / Total attacks"
+          description={t('kill.description')}
           thresholds={{ green: 0.4, yellow: 0.25 }}
         />
         <MetricCard
-          label="Pass Pos."
-          value={metrics.passPos}
+          label={t('recPos.label')}
+          value={metrics.recPos}
           format="percent"
-          description="(Perfect + Good) / Total receptions"
+          description={t('recPos.description')}
           thresholds={{ green: 0.6, yellow: 0.4 }}
         />
         <MetricCard
-          label="Pass Perf."
-          value={metrics.passPerf}
+          label={t('recPerf.label')}
+          value={metrics.recPerf}
           format="percent"
-          description="Perfect passes / Total receptions"
+          description={t('recPerf.description')}
           thresholds={{ green: 0.3, yellow: 0.15 }}
         />
         <MetricCard
-          label="Serve Eff."
+          label={t('srvEff.label')}
           value={metrics.srvEff}
           format="percent"
-          description="(Aces − Errors) / Total serves"
+          description={t('srvEff.description')}
           thresholds={{ green: 0.1, yellow: 0.0 }}
         />
         <MetricCard
-          label="+/−"
+          label={t('plusMinus.label')}
           value={metrics.pm}
           format="integer"
-          description="Total ++ (attack, serve, block) minus total errors (/) across all skills"
+          description={t('plusMinus.description')}
         />
         <MetricCard
-          label="Balance"
+          label={t('balance.label')}
           value={metrics.balance}
           format="percent"
-          description="(Positive − Negative) / Total actions, all skills. ++ or + = +1, − = −1, error / = −1.5"
+          description={t('balance.description')}
           thresholds={{ green: 0.05, yellow: -0.1 }}
         />
       </div>
