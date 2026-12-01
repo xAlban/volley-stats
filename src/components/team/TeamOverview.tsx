@@ -48,7 +48,8 @@ import {
   killPercent,
   passPositivity,
   serveEfficiency,
-  weightedGPA,
+  balance,
+  bestPlayerByBalance,
 } from '@/utils/metrics'
 
 const teamNameSchema = z.object({
@@ -97,24 +98,13 @@ export default function TeamOverview({ team, onDeleted }: Props) {
       killPct: killPercent(teamRows),
       passPos: passPositivity(teamRows),
       srvEff: serveEfficiency(teamRows),
-      gpa: weightedGPA(teamRows),
+      balance: balance(teamRows),
     }),
     [teamRows],
   )
 
-  const mvp = useMemo(() => {
-    const players = [...new Set(teamRows.map((r) => r.name))]
-    let best: string | null = null
-    let bestGpa = -Infinity
-    for (const player of players) {
-      const gpa = weightedGPA(teamRows.filter((r) => r.name === player))
-      if (gpa !== null && gpa > bestGpa) {
-        bestGpa = gpa
-        best = player
-      }
-    }
-    return best
-  }, [teamRows])
+  // ---- Best balance among players with enough actions ----
+  const mvp = useMemo(() => bestPlayerByBalance(teamRows), [teamRows])
 
   async function onUpdateName(values: TeamNameValues) {
     try {
@@ -304,11 +294,11 @@ export default function TeamOverview({ team, onDeleted }: Props) {
                 thresholds={{ green: 0.1, yellow: 0.0 }}
               />
               <MetricCard
-                label="GPA"
-                value={metrics.gpa}
-                format="decimal"
-                description="Weighted average: ++=3, +=2, -=1, /=0"
-                thresholds={{ green: 2.0, yellow: 1.5 }}
+                label="Balance"
+                value={metrics.balance}
+                format="percent"
+                description="(Positive - Negative) / Total actions. ++ or + = +1, - = -1, error / = -1.5"
+                thresholds={{ green: 0.05, yellow: -0.1 }}
               />
             </div>
           </CardContent>

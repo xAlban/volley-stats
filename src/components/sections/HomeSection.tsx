@@ -18,7 +18,7 @@ import PageHeader from '@/components/dashboard/PageHeader'
 import EmptyState from '@/components/dashboard/EmptyState'
 import { Button } from '@/components/ui/button'
 import { BarChart3, Users, Trophy, Star, ArrowRight } from 'lucide-react'
-import { weightedGPA } from '@/utils/metrics'
+import { bestPlayerByBalance } from '@/utils/metrics'
 
 export default function HomeSection() {
   const dispatch = useDispatch()
@@ -58,16 +58,8 @@ export default function HomeSection() {
     const teamIds = new Set(supabaseRows.map((r) => r.teamId).filter(Boolean))
     for (const teamId of teamIds) {
       const teamRows = supabaseRows.filter((r) => r.teamId === teamId)
-      const players = [...new Set(teamRows.map((r) => r.name))]
-      let best: string | null = null
-      let bestGpa = -Infinity
-      for (const player of players) {
-        const gpa = weightedGPA(teamRows.filter((r) => r.name === player))
-        if (gpa !== null && gpa > bestGpa) {
-          bestGpa = gpa
-          best = player
-        }
-      }
+      // ---- Best balance among players with enough actions ----
+      const best = bestPlayerByBalance(teamRows)
       if (best && teamId) result.set(teamId, best)
     }
     return result

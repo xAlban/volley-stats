@@ -9,7 +9,7 @@ import {
   passPerfect,
   serveEfficiency,
   plusMinus,
-  weightedGPA,
+  balance,
 } from '@/utils/metrics'
 import MetricCard from '@/components/analysis/MetricCard'
 import ChartCard from '@/components/dashboard/ChartCard'
@@ -32,7 +32,7 @@ export default function PlayerMetricsRow({
       passPerf: passPerfect(rows),
       srvEff: serveEfficiency(rows),
       pm: plusMinus(rows),
-      gpa: weightedGPA(rows),
+      balance: balance(rows),
     }),
     [rows],
   )
@@ -82,11 +82,11 @@ export default function PlayerMetricsRow({
           description="Total ++ (attack, serve, block) minus total errors (/) across all skills"
         />
         <MetricCard
-          label="GPA"
-          value={metrics.gpa}
-          format="decimal"
-          description="Weighted average: ++ = 3, + = 2, − = 1, / = 0 across all actions"
-          thresholds={{ green: 2.0, yellow: 1.0 }}
+          label="Balance"
+          value={metrics.balance}
+          format="percent"
+          description="(Positive − Negative) / Total actions, all skills. ++ or + = +1, − = −1, error / = −1.5"
+          thresholds={{ green: 0.05, yellow: -0.1 }}
         />
       </div>
     </ChartCard>
