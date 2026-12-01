@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useDispatch, useSelector } from 'react-redux'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -34,37 +35,48 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import PageHeader from '@/components/dashboard/PageHeader'
 import ThemeToggle from '@/components/theme/ThemeToggle'
+import LanguageToggle from '@/components/theme/LanguageToggle'
 import { LogOut, ArrowRight } from 'lucide-react'
 
-// ---- Profile form schema ----
-const profileSchema = z.object({
-  username: z.string().min(2, 'Username must be at least 2 characters'),
-})
-type ProfileValues = z.infer<typeof profileSchema>
+// ---- Form schemas, built with translated messages ----
+type ValidationMessages = (
+  key:
+    | 'usernameMin'
+    | 'teamNameMin'
+    | 'inviteCodeRequired'
+    | 'passwordMin'
+    | 'passwordMismatch',
+) => string
 
-// ---- Team creation schema ----
-const createTeamSchema = z.object({
-  teamName: z.string().min(2, 'Team name must be at least 2 characters'),
-})
-type CreateTeamValues = z.infer<typeof createTeamSchema>
-
-// ---- Join team schema ----
-const joinTeamSchema = z.object({
-  inviteCode: z.string().min(1, 'Enter an invite code'),
-})
-type JoinTeamValues = z.infer<typeof joinTeamSchema>
-
-// ---- Password change schema ----
-const passwordSchema = z
-  .object({
-    password: z.string().min(6, 'Password must be at least 6 characters'),
-    confirmPassword: z.string(),
+const makeProfileSchema = (v: ValidationMessages) =>
+  z.object({
+    username: z.string().min(2, v('usernameMin')),
   })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
+type ProfileValues = z.infer<ReturnType<typeof makeProfileSchema>>
+
+const makeCreateTeamSchema = (v: ValidationMessages) =>
+  z.object({
+    teamName: z.string().min(2, v('teamNameMin')),
   })
-type PasswordValues = z.infer<typeof passwordSchema>
+type CreateTeamValues = z.infer<ReturnType<typeof makeCreateTeamSchema>>
+
+const makeJoinTeamSchema = (v: ValidationMessages) =>
+  z.object({
+    inviteCode: z.string().min(1, v('inviteCodeRequired')),
+  })
+type JoinTeamValues = z.infer<ReturnType<typeof makeJoinTeamSchema>>
+
+const makePasswordSchema = (v: ValidationMessages) =>
+  z
+    .object({
+      password: z.string().min(6, v('passwordMin')),
+      confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: v('passwordMismatch'),
+      path: ['confirmPassword'],
+    })
+type PasswordValues = z.infer<ReturnType<typeof makePasswordSchema>>
 
 interface Profile {
   id: string
@@ -75,6 +87,9 @@ interface Profile {
 export default function ProfileSection() {
   const router = useRouter()
   const dispatch = useDispatch()
+  const t = useTranslations('profile')
+  const v = useTranslations('validation')
+  const tc = useTranslations('common')
   const { userTeams } = useSelector((state: RootState) => state.volley)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -84,22 +99,22 @@ export default function ProfileSection() {
   const hasTeams = userTeams.length > 0
 
   const profileForm = useForm<ProfileValues>({
-    resolver: zodResolver(profileSchema),
+    resolver: zodResolver(makeProfileSchema(v)),
     defaultValues: { username: '' },
   })
 
   const createTeamForm = useForm<CreateTeamValues>({
-    resolver: zodResolver(createTeamSchema),
+    resolver: zodResolver(makeCreateTeamSchema(v)),
     defaultValues: { teamName: '' },
   })
 
   const joinTeamForm = useForm<JoinTeamValues>({
-    resolver: zodResolver(joinTeamSchema),
+    resolver: zodResolver(makeJoinTeamSchema(v)),
     defaultValues: { inviteCode: '' },
   })
 
   const passwordForm = useForm<PasswordValues>({
-    resolver: zodResolver(passwordSchema),
+    resolver: zodResolver(makePasswordSchema(v)),
     defaultValues: { password: '', confirmPassword: '' },
   })
 
@@ -137,7 +152,7 @@ export default function ProfileSection() {
   async function onUpdateProfile(values: ProfileValues) {
     try {
       await updateUserProfile({ username: values.username })
-      showMessage('Profile updated')
+      showMessage(t('updated'))
       await loadProfile()
     } catch (e) {
       showError((e as Error).message)
@@ -148,7 +163,7 @@ export default function ProfileSection() {
     try {
       await createTeam(values.teamName)
       createTeamForm.reset()
-      showMessage('Team created')
+      showMessage(t('teamCreated'))
       await loadProfile()
     } catch (e) {
       showError((e as Error).message)
@@ -159,7 +174,7 @@ export default function ProfileSection() {
     try {
       await joinTeam(values.inviteCode)
       joinTeamForm.reset()
-      showMessage('Joined team')
+      showMessage(t('teamJoined'))
       await loadProfile()
     } catch (e) {
       showError((e as Error).message)
@@ -174,7 +189,7 @@ export default function ProfileSection() {
       })
       if (error) throw error
       passwordForm.reset()
-      showMessage('Password updated')
+      showMessage(t('passwordUpdated'))
     } catch (e) {
       showError((e as Error).message)
     }
@@ -190,17 +205,14 @@ export default function ProfileSection() {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <p className="text-sm text-muted-foreground">Loading profile...</p>
+        <p className="text-sm text-muted-foreground">{t('loading')}</p>
       </div>
     )
   }
 
   return (
     <div className="flex-1 overflow-y-auto p-4 md:p-6">
-      <PageHeader
-        title="Profile"
-        description="Your account, appearance and security."
-      />
+      <PageHeader title={t('title')} description={t('description')} />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 md:gap-5 xl:mx-0">
         {/* ---- Status messages ---- */}
         {message && (
@@ -217,7 +229,7 @@ export default function ProfileSection() {
         {/* ---- Profile info ---- */}
         <Card>
           <CardHeader>
-            <CardTitle>Profile</CardTitle>
+            <CardTitle>{t('title')}</CardTitle>
             <CardDescription>{profile?.email}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -231,7 +243,7 @@ export default function ProfileSection() {
                   name="username"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Username</FormLabel>
+                      <FormLabel>{t('username')}</FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -240,7 +252,7 @@ export default function ProfileSection() {
                   )}
                 />
                 <Button type="submit" className="w-fit">
-                  Save
+                  {tc('save')}
                 </Button>
               </form>
             </Form>
@@ -250,13 +262,22 @@ export default function ProfileSection() {
         {/* ---- Appearance ---- */}
         <Card>
           <CardHeader>
-            <CardTitle>Appearance</CardTitle>
-            <CardDescription>
-              Choose a light or dark theme, or follow your system.
-            </CardDescription>
+            <CardTitle>{t('appearanceTitle')}</CardTitle>
+            <CardDescription>{t('appearanceDescription')}</CardDescription>
           </CardHeader>
           <CardContent>
             <ThemeToggle orientation="horizontal" />
+          </CardContent>
+        </Card>
+
+        {/* ---- Language (saved on the profile and on this device) ---- */}
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('languageTitle')}</CardTitle>
+            <CardDescription>{t('languageDescription')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LanguageToggle orientation="horizontal" />
           </CardContent>
         </Card>
 
@@ -264,10 +285,9 @@ export default function ProfileSection() {
         {hasTeams && (
           <Card>
             <CardHeader>
-              <CardTitle>Teams</CardTitle>
+              <CardTitle>{t('teamsTitle')}</CardTitle>
               <CardDescription>
-                You are in {userTeams.length} team
-                {userTeams.length > 1 ? 's' : ''}
+                {t('teamsCount', { count: userTeams.length })}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -276,7 +296,7 @@ export default function ProfileSection() {
                 className="gap-2"
                 onClick={() => dispatch(setCurrentSection('team'))}
               >
-                Manage teams
+                {t('manageTeams')}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </CardContent>
@@ -287,10 +307,8 @@ export default function ProfileSection() {
         {!hasTeams && (
           <Card>
             <CardHeader>
-              <CardTitle>Get Started</CardTitle>
-              <CardDescription>
-                Create a team or join one with an invite code
-              </CardDescription>
+              <CardTitle>{t('getStartedTitle')}</CardTitle>
+              <CardDescription>{t('getStartedDescription')}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-6">
               <Form {...createTeamForm}>
@@ -303,16 +321,19 @@ export default function ProfileSection() {
                     name="teamName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Create a team</FormLabel>
+                        <FormLabel>{t('createTeam')}</FormLabel>
                         <FormControl>
-                          <Input placeholder="Team name" {...field} />
+                          <Input
+                            placeholder={t('teamNamePlaceholder')}
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                   <Button type="submit" className="w-fit">
-                    Create team
+                    {t('createTeamButton')}
                   </Button>
                 </form>
               </Form>
@@ -327,16 +348,19 @@ export default function ProfileSection() {
                     name="inviteCode"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Join a team</FormLabel>
+                        <FormLabel>{t('joinTeam')}</FormLabel>
                         <FormControl>
-                          <Input placeholder="Invite code" {...field} />
+                          <Input
+                            placeholder={t('inviteCodePlaceholder')}
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                   <Button type="submit" variant="outline" className="w-fit">
-                    Join team
+                    {t('joinTeamButton')}
                   </Button>
                 </form>
               </Form>
@@ -347,7 +371,7 @@ export default function ProfileSection() {
         {/* ---- Change password ---- */}
         <Card>
           <CardHeader>
-            <CardTitle>Change password</CardTitle>
+            <CardTitle>{t('passwordTitle')}</CardTitle>
           </CardHeader>
           <CardContent>
             <Form {...passwordForm}>
@@ -360,7 +384,7 @@ export default function ProfileSection() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>New password</FormLabel>
+                      <FormLabel>{t('newPassword')}</FormLabel>
                       <FormControl>
                         <Input
                           type="password"
@@ -377,7 +401,7 @@ export default function ProfileSection() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Confirm new password</FormLabel>
+                      <FormLabel>{t('confirmPassword')}</FormLabel>
                       <FormControl>
                         <Input
                           type="password"
@@ -390,7 +414,7 @@ export default function ProfileSection() {
                   )}
                 />
                 <Button type="submit" className="w-fit">
-                  Update password
+                  {t('updatePassword')}
                 </Button>
               </form>
             </Form>
@@ -404,7 +428,7 @@ export default function ProfileSection() {
           className="w-fit gap-2"
         >
           <LogOut className="h-4 w-4" />
-          Logout
+          {t('logout')}
         </Button>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import { setScore } from '@/store/volleySlice'
@@ -22,6 +23,7 @@ export default function EditScoreDialog({
   onOpenChange,
 }: EditScoreDialogProps) {
   const dispatch = useDispatch()
+  const t = useTranslations('live')
   const liveMatch = useSelector((state: RootState) => state.volley.liveMatch)
   const inputTeamId = useSelector(
     (state: RootState) => state.volley.inputTeamId,
@@ -30,7 +32,8 @@ export default function EditScoreDialog({
 
   if (!liveMatch) return null
 
-  const teamName = userTeams.find((t) => t.id === inputTeamId)?.name ?? 'Home'
+  const teamName =
+    userTeams.find((t) => t.id === inputTeamId)?.name ?? t('home')
   const { teamScore, opponentScore, opponentName, setsWon, setsLost } =
     liveMatch
 
@@ -48,7 +51,7 @@ export default function EditScoreDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Edit Score</DialogTitle>
+          <DialogTitle>{t('editScore')}</DialogTitle>
         </DialogHeader>
         <div className="space-y-6 py-4">
           {/* ---- Team score ---- */}
@@ -59,6 +62,7 @@ export default function EditScoreDialog({
                 variant="outline"
                 size="icon"
                 className="h-10 w-10 rounded-xl"
+                aria-label={t('removePoint')}
                 onClick={() => handleTeamChange(-1)}
               >
                 <Minus className="h-4 w-4" />
@@ -70,6 +74,7 @@ export default function EditScoreDialog({
                 variant="outline"
                 size="icon"
                 className="h-10 w-10 rounded-xl"
+                aria-label={t('addPoint')}
                 onClick={() => handleTeamChange(1)}
               >
                 <Plus className="h-4 w-4" />
@@ -80,13 +85,14 @@ export default function EditScoreDialog({
           {/* ---- Opponent score ---- */}
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium uppercase">
-              {opponentName || 'Opponent'}
+              {opponentName || t('opponent')}
             </span>
             <div className="flex items-center gap-3">
               <Button
                 variant="outline"
                 size="icon"
                 className="h-10 w-10 rounded-xl"
+                aria-label={t('removePoint')}
                 onClick={() => handleOpponentChange(-1)}
               >
                 <Minus className="h-4 w-4" />
@@ -98,6 +104,7 @@ export default function EditScoreDialog({
                 variant="outline"
                 size="icon"
                 className="h-10 w-10 rounded-xl"
+                aria-label={t('addPoint')}
                 onClick={() => handleOpponentChange(1)}
               >
                 <Plus className="h-4 w-4" />
@@ -107,9 +114,7 @@ export default function EditScoreDialog({
 
           {/* ---- Sets display ---- */}
           <div className="flex justify-center gap-4 text-sm text-muted-foreground">
-            <span>
-              Sets: {setsWon} - {setsLost}
-            </span>
+            <span>{t('setsScore', { won: setsWon, lost: setsLost })}</span>
           </div>
         </div>
       </DialogContent>

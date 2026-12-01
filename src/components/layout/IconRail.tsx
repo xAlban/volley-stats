@@ -1,6 +1,7 @@
 'use client'
 
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslations } from 'next-intl'
 import { RootState } from '@/store/store'
 import { setCurrentSection } from '@/store/volleySlice'
 import {
@@ -9,6 +10,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import ThemeToggle from '@/components/theme/ThemeToggle'
+import LanguageToggle from '@/components/theme/LanguageToggle'
 import { navItems } from '@/components/layout/navItems'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +18,7 @@ import { cn } from '@/lib/utils'
 //      labels from lg ----
 export default function IconRail() {
   const dispatch = useDispatch()
+  const t = useTranslations('nav')
   const currentSection = useSelector(
     (state: RootState) => state.volley.currentSection,
   )
@@ -33,7 +36,8 @@ export default function IconRail() {
       </div>
 
       <nav className="mt-2 flex flex-1 flex-col gap-1">
-        {navItems.map(({ key, label, icon: Icon }) => {
+        {navItems.map(({ key, icon: Icon }) => {
+          const label = t(key)
           const active = currentSection === key
           return (
             <Tooltip key={key}>
@@ -65,9 +69,12 @@ export default function IconRail() {
         })}
       </nav>
 
-      <div className="flex justify-center pt-2 lg:justify-start lg:px-1">
+      {/* ---- Theme + language: stacked when collapsed, in a row from lg ---- */}
+      <div className="flex flex-col items-center gap-2 pt-2 lg:items-start lg:px-1">
         <ThemeToggle orientation="vertical" className="lg:hidden" />
         <ThemeToggle className="hidden lg:inline-flex" />
+        <LanguageToggle orientation="vertical" className="lg:hidden" />
+        <LanguageToggle className="hidden lg:inline-flex" />
       </div>
     </aside>
   )

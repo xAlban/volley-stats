@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Label } from '@/components/ui/label'
 
@@ -14,12 +15,13 @@ export default function MatchRadioFilter({
   selectedMatch,
   onMatchChange,
 }: MatchRadioFilterProps) {
+  const t = useTranslations('filters')
   if (allMatches.length === 0) return null
 
   return (
     <div className="space-y-1">
       <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Match
+        {t('match')}
       </h3>
       <RadioGroup
         value={selectedMatch}
@@ -29,7 +31,7 @@ export default function MatchRadioFilter({
         <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-accent">
           <RadioGroupItem value="all" id="match-all" />
           <Label htmlFor="match-all" className="cursor-pointer text-sm">
-            All matches
+            {t('allMatches')}
           </Label>
         </label>
         {allMatches.map((match) => (

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
@@ -47,12 +48,16 @@ function RotationCourt({
   layout: RotationLayout
   sideOut: RotationRate | undefined
 }) {
+  const t = useTranslations('rotationAnalysis')
+  const tr = useTranslations('rotationName')
   return (
     <div className="glass-inset rounded-xl p-2.5">
       <div className="mb-2 flex items-baseline justify-between px-1">
-        <span className="text-sm font-semibold">S{layout.rotation}</span>
+        <span className="text-sm font-semibold">
+          {tr('short', { number: layout.rotation })}
+        </span>
         <span className="text-xs text-muted-foreground">
-          Side-out{' '}
+          {t('sideOut')}{' '}
           <span className="font-semibold text-foreground">
             {fmtPct(sideOut?.pct ?? null)}
           </span>{' '}
@@ -78,7 +83,9 @@ function RotationCourt({
                   <div className="flex justify-between text-[0.75rem] text-muted-foreground">
                     <span>P{pos}</span>
                     {isSetterSpot && (
-                      <span className="font-semibold text-primary">S</span>
+                      <span className="font-semibold text-primary">
+                        {t('setterBadge')}
+                      </span>
                     )}
                   </div>
                   {occupants.length === 0 ? (
@@ -93,7 +100,7 @@ function RotationCourt({
                       >
                         <span className="truncate">
                           {o.name}
-                          {o.libero ? ' (L)' : ''}
+                          {o.libero ? t('liberoSuffix') : ''}
                         </span>
                         {occupants.length > 1 && (
                           <span className="tabular-nums text-muted-foreground">
@@ -110,13 +117,15 @@ function RotationCourt({
         ))}
       </div>
       <div className="mt-1 px-1 text-[0.75rem] text-muted-foreground">
-        {layout.rallies} rallies
+        {t('rallies', { count: layout.rallies })}
       </div>
     </div>
   )
 }
 
 export default function RotationAnalysisCard() {
+  const t = useTranslations('rotationAnalysis')
+  const tr = useTranslations('rotationName')
   const {
     supabaseRows,
     supabaseRallies,
@@ -186,8 +195,8 @@ export default function RotationAnalysisCard() {
       <div className="glass rounded-2xl">
         <EmptyState
           icon={<RotateCw />}
-          title="No rotation data for this selection"
-          description="Legacy matches (recorded before rotation tracking by setter) are not included here, but still count in the player stats."
+          title={t('noDataTitle')}
+          description={t('noDataDescription')}
         />
       </div>
     )
@@ -197,16 +206,12 @@ export default function RotationAnalysisCard() {
     <div className="space-y-3 md:space-y-4">
       {legacyCount > 0 && (
         <p className="glass-inset rounded-xl px-5 py-2 text-xs text-muted-foreground">
-          {legacyCount} actions from legacy matches are not included in the
-          rotation analysis.
+          {t('legacy', { count: legacyCount })}
         </p>
       )}
 
       {/* ---- Court layout per rotation ---- */}
-      <ChartCard
-        title="Lineup per rotation"
-        description="Who stood where in each rotation (S1 = setter at P1). Several names on a spot show the share of rallies each player was there."
-      >
+      <ChartCard title={t('lineupTitle')} description={t('lineupDescription')}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
           {layouts.map((layout) => (
             <RotationCourt
@@ -222,25 +227,27 @@ export default function RotationAnalysisCard() {
       <div className="grid grid-cols-1 gap-3 md:gap-4 2xl:grid-cols-2">
         <ChartCard
           flush
-          title="Rotation breakdown"
-          description="Points scored, errors and attack quality per setter rotation (selected players)."
+          title={t('breakdownTitle')}
+          description={t('breakdownDescription')}
         >
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] border-collapse text-sm">
               <thead className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 <tr>
-                  <th className="px-5 py-2 text-left">Rot.</th>
-                  <th className="px-5 py-2 text-right">Actions</th>
-                  <th className="px-5 py-2 text-right">Points</th>
-                  <th className="px-5 py-2 text-right">Errors</th>
-                  <th className="px-5 py-2 text-right">ATK Eff.</th>
-                  <th className="px-5 py-2 text-right">Kill %</th>
+                  <th className="px-5 py-2 text-left">{t('colRotation')}</th>
+                  <th className="px-5 py-2 text-right">{t('colActions')}</th>
+                  <th className="px-5 py-2 text-right">{t('colPoints')}</th>
+                  <th className="px-5 py-2 text-right">{t('colErrors')}</th>
+                  <th className="px-5 py-2 text-right">{t('colAtkEff')}</th>
+                  <th className="px-5 py-2 text-right">{t('colKill')}</th>
                 </tr>
               </thead>
               <tbody>
                 {rotationStats.map((r) => (
                   <tr key={r.rotation} className="border-t border-border/60">
-                    <td className="px-5 py-2 font-medium">S{r.rotation}</td>
+                    <td className="px-5 py-2 font-medium">
+                      {tr('short', { number: r.rotation })}
+                    </td>
                     <td className="px-5 py-2 text-right tabular-nums">
                       {r.actions}
                     </td>
@@ -268,32 +275,30 @@ export default function RotationAnalysisCard() {
           flush
           title={
             <span className="flex items-center gap-2">
-              Side-out &amp; break-point
+              {t('soBpTitle')}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
                     className="text-muted-foreground hover:text-foreground"
-                    aria-label="About side-out and break-point"
+                    aria-label={t('soBpAbout')}
                   >
                     <Info className="h-3.5 w-3.5" />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent className="max-w-xs">
-                  Side-out = points won while receiving. Break-point = points
-                  won while serving. Based on every point played, including
-                  points added manually on the scoreboard.
+                  {t('soBpHelp')}
                 </TooltipContent>
               </Tooltip>
             </span>
           }
           description={
             <>
-              Side-out{' '}
+              {t('sideOut')}{' '}
               <span className="font-semibold text-foreground">
                 {fmtPct(overallSO.pct)}
               </span>{' '}
-              ({overallSO.won}/{overallSO.attempts}) · Break-point{' '}
+              ({overallSO.won}/{overallSO.attempts}) · {t('breakPoint')}{' '}
               <span className="font-semibold text-foreground">
                 {fmtPct(overallBP.pct)}
               </span>{' '}
@@ -301,8 +306,10 @@ export default function RotationAnalysisCard() {
               {manual.team + manual.opponent > 0 && (
                 <>
                   <br />
-                  Manual points: {manual.team} for us, {manual.opponent} for the
-                  opponent
+                  {t('manual', {
+                    team: manual.team,
+                    opponent: manual.opponent,
+                  })}
                 </>
               )}
             </>
@@ -312,10 +319,10 @@ export default function RotationAnalysisCard() {
             <table className="w-full min-w-[360px] border-collapse text-sm">
               <thead className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 <tr>
-                  <th className="px-5 py-2 text-left">Rot.</th>
-                  <th className="px-5 py-2 text-right">Side-out</th>
+                  <th className="px-5 py-2 text-left">{t('colRotation')}</th>
+                  <th className="px-5 py-2 text-right">{t('colSideOut')}</th>
                   <th className="px-5 py-2 text-right">%</th>
-                  <th className="px-5 py-2 text-right">Break-pt</th>
+                  <th className="px-5 py-2 text-right">{t('colBreakPoint')}</th>
                   <th className="px-5 py-2 text-right">%</th>
                 </tr>
               </thead>
@@ -326,7 +333,9 @@ export default function RotationAnalysisCard() {
                   )
                   return (
                     <tr key={so.rotation} className="border-t border-border/60">
-                      <td className="px-5 py-2 font-medium">S{so.rotation}</td>
+                      <td className="px-5 py-2 font-medium">
+                        {tr('short', { number: so.rotation })}
+                      </td>
                       <td className="px-5 py-2 text-right tabular-nums">
                         {so.won}/{so.attempts}
                       </td>

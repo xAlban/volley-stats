@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import { rotateLineup, toggleServing } from '@/store/volleySlice'
@@ -18,6 +19,7 @@ const courtLayout: CourtPosition[][] = [
 
 export default function CourtDisplay() {
   const dispatch = useDispatch()
+  const t = useTranslations('live')
   const liveMatch = useSelector((state: RootState) => state.volley.liveMatch)
   const [subPosition, setSubPosition] = useState<CourtPosition | null>(null)
 
@@ -35,26 +37,26 @@ export default function CourtDisplay() {
       {/* ---- Header ---- */}
       <div className="flex items-center justify-between px-1">
         <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Rotation: S{currentSetterPosition(liveMatch)}
+          {t('rotation', { position: currentSetterPosition(liveMatch) })}
         </span>
         <div className="flex items-center gap-2">
           {/* ---- Manual correction of who serves ---- */}
           <button
             onClick={() => dispatch(toggleServing())}
-            title="Toggle serving team"
+            title={t('toggleServing')}
             className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase transition-colors ${
               isTeamServing
                 ? 'bg-warning/15 text-warning'
                 : 'bg-muted text-muted-foreground'
             }`}
           >
-            {isTeamServing ? 'Serving' : 'Receiving'}
+            {isTeamServing ? t('serving') : t('receiving')}
           </button>
           <Button
             variant="ghost"
             size="icon"
             className="h-7 w-7"
-            title="Rotate (manual correction)"
+            title={t('rotate')}
             onClick={() => dispatch(rotateLineup())}
           >
             <RotateCw className="h-4 w-4" />
@@ -89,6 +91,7 @@ export default function CourtDisplay() {
                     {/* ---- Sub icon ---- */}
                     <button
                       onClick={(e) => handleSubTap(e, pos)}
+                      aria-label={t('substituteAt', { position: pos })}
                       className="absolute right-1 top-0.5 rounded-lg p-0.5 hover:bg-accent"
                     >
                       <ArrowRightLeft className="h-5 w-5 text-muted-foreground" />
@@ -109,18 +112,20 @@ export default function CourtDisplay() {
                         {/* ---- Player name ---- */}
                         <span className="mt-1 truncate text-xs font-medium max-w-full">
                           {player.name}
-                          {player.isLibero ? ' (L)' : ''}
+                          {player.isLibero ? t('liberoSuffix') : ''}
                         </span>
                         {/* ---- Who the libero is replacing ---- */}
                         {player.isLibero && liberoReplacedPlayer && (
                           <span className="max-w-full truncate text-[0.75rem] text-muted-foreground">
-                            for {liberoReplacedPlayer.name}
+                            {t('liberoFor', {
+                              name: liberoReplacedPlayer.name,
+                            })}
                           </span>
                         )}
                       </>
                     ) : (
                       <span className="text-xs text-muted-foreground">
-                        Empty
+                        {t('empty')}
                       </span>
                     )}
                   </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -23,30 +24,36 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
-const createSchema = z.object({
-  teamName: z.string().min(2, 'Team name must be at least 2 characters'),
-})
-type CreateValues = z.infer<typeof createSchema>
+// ---- Built with translated messages ----
+const makeCreateSchema = (minMessage: string) =>
+  z.object({
+    teamName: z.string().min(2, minMessage),
+  })
+type CreateValues = z.infer<ReturnType<typeof makeCreateSchema>>
 
-const joinSchema = z.object({
-  inviteCode: z.string().min(1, 'Enter an invite code'),
-})
-type JoinValues = z.infer<typeof joinSchema>
+const makeJoinSchema = (requiredMessage: string) =>
+  z.object({
+    inviteCode: z.string().min(1, requiredMessage),
+  })
+type JoinValues = z.infer<ReturnType<typeof makeJoinSchema>>
 
 export default function CreateJoinTeam({
   onChanged,
 }: {
   onChanged: () => void | Promise<void>
 }) {
+  const t = useTranslations('createJoin')
+  const tp = useTranslations('profile')
+  const v = useTranslations('validation')
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const createForm = useForm<CreateValues>({
-    resolver: zodResolver(createSchema),
+    resolver: zodResolver(makeCreateSchema(v('teamNameMin'))),
     defaultValues: { teamName: '' },
   })
   const joinForm = useForm<JoinValues>({
-    resolver: zodResolver(joinSchema),
+    resolver: zodResolver(makeJoinSchema(v('inviteCodeRequired'))),
     defaultValues: { inviteCode: '' },
   })
 
@@ -67,7 +74,7 @@ export default function CreateJoinTeam({
       await createTeam(values.teamName)
       createForm.reset()
       await onChanged()
-      notify('Team created')
+      notify(tp('teamCreated'))
     } catch (e) {
       notify((e as Error).message, 'err')
     }
@@ -78,7 +85,7 @@ export default function CreateJoinTeam({
       await joinTeam(values.inviteCode)
       joinForm.reset()
       await onChanged()
-      notify('Joined team')
+      notify(tp('teamJoined'))
     } catch (e) {
       notify((e as Error).message, 'err')
     }
@@ -87,8 +94,8 @@ export default function CreateJoinTeam({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Add another team</CardTitle>
-        <CardDescription>Create a new team or join one</CardDescription>
+        <CardTitle>{t('title')}</CardTitle>
+        <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         {message && (
@@ -112,16 +119,16 @@ export default function CreateJoinTeam({
               name="teamName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Create a team</FormLabel>
+                  <FormLabel>{tp('createTeam')}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Team name" {...field} />
+                    <Input placeholder={tp('teamNamePlaceholder')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <Button type="submit" className="w-fit">
-              Create team
+              {tp('createTeamButton')}
             </Button>
           </form>
         </Form>
@@ -136,16 +143,19 @@ export default function CreateJoinTeam({
               name="inviteCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Join a team</FormLabel>
+                  <FormLabel>{tp('joinTeam')}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Invite code" {...field} />
+                    <Input
+                      placeholder={tp('inviteCodePlaceholder')}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <Button type="submit" variant="outline" className="w-fit">
-              Join team
+              {tp('joinTeamButton')}
             </Button>
           </form>
         </Form>

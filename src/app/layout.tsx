@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next'
+import { NextIntlClientProvider } from 'next-intl'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import StoreProvider from '@/store/provider'
@@ -13,9 +15,12 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
 })
 
-export const metadata: Metadata = {
-  title: 'Volley Stats',
-  description: 'Volleyball statistics analyzer',
+// ---- Title / description in the user's language ----
+export function generateMetadata(): Promise<Metadata> {
+  return getTranslations('app').then((t) => ({
+    title: 'Volley Stats',
+    description: t('description'),
+  }))
 }
 
 // ---- viewport-fit=cover so the mobile tab bar can use the safe area ----
@@ -29,20 +34,24 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const locale = await getLocale()
   return (
     // ---- next-themes sets the class before paint: suppress the mismatch ----
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ThemeProvider>
-          <StoreProvider>{children}</StoreProvider>
-        </ThemeProvider>
+        {/* ---- Messages and locale are passed down from the request ---- */}
+        <NextIntlClientProvider>
+          <ThemeProvider>
+            <StoreProvider>{children}</StoreProvider>
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   )

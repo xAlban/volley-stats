@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useForm } from 'react-hook-form'
@@ -25,19 +26,23 @@ import {
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
-const forgotSchema = z.object({
-  email: z.string().email('Invalid email address'),
-})
+// ---- Built with the translated message ----
+const makeForgotSchema = (emailInvalid: string) =>
+  z.object({
+    email: z.string().email(emailInvalid),
+  })
 
-type ForgotValues = z.infer<typeof forgotSchema>
+type ForgotValues = z.infer<ReturnType<typeof makeForgotSchema>>
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations('auth')
+  const v = useTranslations('validation')
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   const form = useForm<ForgotValues>({
-    resolver: zodResolver(forgotSchema),
+    resolver: zodResolver(makeForgotSchema(v('emailInvalid'))),
     defaultValues: { email: '' },
   })
 
@@ -63,16 +68,12 @@ export default function ForgotPasswordPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Reset password</CardTitle>
-        <CardDescription>
-          Enter your email to receive a password reset link
-        </CardDescription>
+        <CardTitle className="text-xl">{t('forgot.title')}</CardTitle>
+        <CardDescription>{t('forgot.description')}</CardDescription>
       </CardHeader>
       <CardContent>
         {sent ? (
-          <p className="text-sm text-muted-foreground">
-            Check your email for a password reset link.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('forgot.sent')}</p>
         ) : (
           <Form {...form}>
             <form
@@ -84,11 +85,11 @@ export default function ForgotPasswordPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t('email')}</FormLabel>
                     <FormControl>
                       <Input
                         type="email"
-                        placeholder="you@example.com"
+                        placeholder={t('emailPlaceholder')}
                         {...field}
                       />
                     </FormControl>
@@ -100,7 +101,7 @@ export default function ForgotPasswordPage() {
               {error && <p className="text-sm text-danger">{error}</p>}
 
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? 'Sending...' : 'Send reset link'}
+                {loading ? t('forgot.submitting') : t('forgot.submit')}
               </Button>
             </form>
           </Form>
@@ -108,7 +109,7 @@ export default function ForgotPasswordPage() {
       </CardContent>
       <CardFooter className="text-sm text-muted-foreground">
         <Link href="/login" className="hover:text-foreground underline">
-          Back to login
+          {t('forgot.back')}
         </Link>
       </CardFooter>
     </Card>

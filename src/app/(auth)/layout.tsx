@@ -1,3 +1,5 @@
+import LanguageToggle from '@/components/theme/LanguageToggle'
+
 export default function AuthLayout({
   children,
 }: {
@@ -16,6 +18,8 @@ export default function AuthLayout({
           </span>
         </div>
         <div className="w-full">{children}</div>
+        {/* ---- Language can be chosen before signing in ---- */}
+        <LanguageToggle />
       </div>
     </div>
   )

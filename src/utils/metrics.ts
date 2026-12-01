@@ -30,8 +30,8 @@ export function killPercent(rows: NotionDataRow[]): number | null {
   return countQuality(atk, '++') / atk.length
 }
 
-// ---- Pass Positivity %: (++ + +) / total, reception rows only ----
-export function passPositivity(rows: NotionDataRow[]): number | null {
+// ---- Reception positivity %: (++ + +) / total, reception rows only ----
+export function receptionPositivity(rows: NotionDataRow[]): number | null {
   const rec = filterByType(rows, DataTypeValues.RECEP)
   if (rec.length === 0) return null
   const excellent = countQuality(rec, '++')
@@ -39,8 +39,8 @@ export function passPositivity(rows: NotionDataRow[]): number | null {
   return (excellent + good) / rec.length
 }
 
-// ---- Pass Perfect %: ++ / total, reception rows only ----
-export function passPerfect(rows: NotionDataRow[]): number | null {
+// ---- Reception perfect %: ++ / total, reception rows only ----
+export function receptionPerfect(rows: NotionDataRow[]): number | null {
   const rec = filterByType(rows, DataTypeValues.RECEP)
   if (rec.length === 0) return null
   return countQuality(rec, '++') / rec.length

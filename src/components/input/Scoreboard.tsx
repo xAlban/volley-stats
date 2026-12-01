@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
 import { scoreTeamPoint, scoreOpponentPoint } from '@/store/volleySlice'
@@ -11,6 +12,7 @@ import EditScoreDialog from '@/components/input/EditScoreDialog'
 
 export default function Scoreboard() {
   const dispatch = useDispatch()
+  const t = useTranslations('live')
   const liveMatch = useSelector((state: RootState) => state.volley.liveMatch)
   const inputTeamId = useSelector(
     (state: RootState) => state.volley.inputTeamId,
@@ -20,7 +22,8 @@ export default function Scoreboard() {
 
   if (!liveMatch) return null
 
-  const teamName = userTeams.find((t) => t.id === inputTeamId)?.name ?? 'Home'
+  const teamName =
+    userTeams.find((t) => t.id === inputTeamId)?.name ?? t('home')
   const {
     opponentName,
     teamScore,
@@ -36,10 +39,10 @@ export default function Scoreboard() {
       <div className="hidden items-center justify-between px-4 py-2 md:flex">
         <div className="flex items-center gap-3">
           <Badge variant="destructive" className="font-semibold">
-            LIVE
+            {t('live')}
           </Badge>
           <span className="text-sm text-muted-foreground">
-            SET {currentSet}
+            {t('set', { number: currentSet })}
           </span>
         </div>
 
@@ -47,7 +50,7 @@ export default function Scoreboard() {
           <div className="text-right">
             <div className="text-sm font-medium uppercase">{teamName}</div>
             <div className="text-xs font-semibold text-muted-foreground">
-              SETS: {setsWon}
+              {t('sets', { count: setsWon })}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -55,6 +58,7 @@ export default function Scoreboard() {
               variant="ghost"
               size="icon"
               className="h-9 w-9 rounded-xl"
+              aria-label={t('teamPoint', { team: teamName })}
               onClick={() => dispatch(scoreTeamPoint())}
             >
               <Plus className="h-4 w-4" />
@@ -68,6 +72,9 @@ export default function Scoreboard() {
               variant="ghost"
               size="icon"
               className="h-9 w-9 rounded-xl"
+              aria-label={t('opponentPoint', {
+                team: opponentName || t('opponent'),
+              })}
               onClick={() => dispatch(scoreOpponentPoint())}
             >
               <Plus className="h-4 w-4" />
@@ -75,17 +82,17 @@ export default function Scoreboard() {
           </div>
           <div className="text-left">
             <div className="text-sm font-medium uppercase">
-              {opponentName || 'Opponent'}
+              {opponentName || t('opponent')}
             </div>
             <div className="text-xs font-semibold text-muted-foreground">
-              SETS: {setsLost}
+              {t('sets', { count: setsLost })}
             </div>
           </div>
         </div>
 
         <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
           <Pencil className="mr-1 h-3 w-3" />
-          Edit Score
+          {t('editScore')}
         </Button>
       </div>
 
@@ -93,10 +100,10 @@ export default function Scoreboard() {
       <div className="flex items-center gap-2 px-3 py-2 md:hidden">
         <div className="flex shrink-0 flex-col items-center gap-0.5">
           <Badge variant="destructive" className="px-1.5 py-0 text-[0.75rem]">
-            LIVE
+            {t('live')}
           </Badge>
           <span className="text-[0.75rem] font-medium text-muted-foreground">
-            SET {currentSet}
+            {t('set', { number: currentSet })}
           </span>
         </div>
         <div className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -107,14 +114,15 @@ export default function Scoreboard() {
             {teamScore} - {opponentScore}
           </span>
           <span className="truncate text-xs font-medium uppercase">
-            {opponentName || 'OPP'}
+            {opponentName || t('opponentShort')}
           </span>
         </div>
         <Button
           variant="ghost"
           size="icon"
           className="h-9 w-9 shrink-0 rounded-xl"
-          title="Edit score"
+          title={t('editScore')}
+          aria-label={t('editScore')}
           onClick={() => setEditOpen(true)}
         >
           <Pencil className="h-4 w-4" />

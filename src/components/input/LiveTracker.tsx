@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
@@ -17,6 +18,8 @@ import SetLineupDialog from '@/components/input/SetLineupDialog'
 
 export default function LiveTracker() {
   const dispatch = useDispatch()
+  const t = useTranslations('live')
+  const tc = useTranslations('common')
   const {
     inputMatchId,
     inputOpponentName,
@@ -94,7 +97,9 @@ export default function LiveTracker() {
         {/* ---- Undo / end match: own row on mobile, inline on desktop ---- */}
         <div className="flex items-center justify-between gap-2 px-3 pb-2 md:pb-0 md:pl-0">
           {isMatchOver ? (
-            <span className="text-sm font-bold text-danger">MATCH OVER</span>
+            <span className="text-sm font-bold text-danger">
+              {t('matchOver')}
+            </span>
           ) : (
             <span />
           )}
@@ -108,7 +113,7 @@ export default function LiveTracker() {
               onClick={() => dispatch(undoLast())}
             >
               <Undo2 className="mr-1 h-4 w-4" />
-              Undo
+              {t('undo')}
             </Button>
             <Button
               variant="ghost"
@@ -117,7 +122,7 @@ export default function LiveTracker() {
               onClick={handleEnd}
             >
               <Square className="mr-1 h-4 w-4" />
-              End
+              {t('end')}
             </Button>
           </div>
         </div>
@@ -132,8 +137,10 @@ export default function LiveTracker() {
       {showEndConfirm && (
         <div className="flex shrink-0 items-center justify-between rounded-2xl bg-destructive/10 px-4 py-2">
           <span className="text-sm">
-            Discard {inputActions.length} actions and{' '}
-            {liveMatch?.rallies.length ?? 0} points?
+            {t('discardConfirm', {
+              actions: inputActions.length,
+              points: liveMatch?.rallies.length ?? 0,
+            })}
           </span>
           <div className="flex gap-2">
             <Button
@@ -141,14 +148,14 @@ export default function LiveTracker() {
               size="sm"
               onClick={() => setShowEndConfirm(false)}
             >
-              Cancel
+              {tc('cancel')}
             </Button>
             <Button
               variant="destructive"
               size="sm"
               onClick={() => dispatch(clearInputSession())}
             >
-              Discard
+              {t('discard')}
             </Button>
           </div>
         </div>
@@ -175,7 +182,7 @@ export default function LiveTracker() {
               onClick={() => setShowCourt(!showCourt)}
               className="flex min-h-10 w-full items-center justify-between rounded-2xl px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-accent"
             >
-              Current Rotation
+              {t('currentRotation')}
               <span>{showCourt ? '−' : '+'}</span>
             </button>
             {showCourt && (
@@ -192,7 +199,7 @@ export default function LiveTracker() {
               onClick={() => setShowHistory(!showHistory)}
               className="flex min-h-10 w-full items-center justify-between rounded-2xl px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:bg-accent"
             >
-              History ({inputActions.length})
+              {t('history', { count: inputActions.length })}
               <span>{showHistory ? '−' : '+'}</span>
             </button>
             {showHistory && (
@@ -222,7 +229,7 @@ export default function LiveTracker() {
           ) : (
             <Send className="mr-2 h-4 w-4" />
           )}
-          Submit All ({inputActions.length} actions)
+          {t('submit', { count: inputActions.length })}
         </Button>
       </div>
     </div>

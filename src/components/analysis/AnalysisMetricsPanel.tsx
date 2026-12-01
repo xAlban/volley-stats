@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
@@ -8,6 +9,7 @@ import EmptyState from '@/components/dashboard/EmptyState'
 import PlayerMetricsRow from '@/components/analysis/PlayerMetricsRow'
 
 export default function AnalysisMetricsPanel() {
+  const t = useTranslations('common')
   const {
     supabaseRows,
     supabaseSelectedPlayers,
@@ -47,8 +49,8 @@ export default function AnalysisMetricsPanel() {
       <div className="glass rounded-2xl">
         <EmptyState
           icon={<Users />}
-          title="No data yet"
-          description="Click Refresh in the filters to load your stats from Supabase."
+          title={t('noDataTitle')}
+          description={t('noDataDescription')}
         />
       </div>
     )

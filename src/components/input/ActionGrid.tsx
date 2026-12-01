@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslations } from 'next-intl'
 import { RootState } from '@/store/store'
 import { recordAction } from '@/store/volleySlice'
 import {
@@ -9,31 +10,33 @@ import {
   DataType,
   DataTypeValues,
   NotionNotation,
-  notionNotationLabels,
   trackedQualities,
   LivePlayer,
 } from '@/types'
 import { getNotionColorFromStats } from '@/utils/colors'
 import RatingRulesDialog from '@/components/input/RatingRulesDialog'
+import { QUALITY_KEY, SKILL_KEY } from '@/i18n/keys'
 
-const actionTabs: { key: DataType; label: string }[] = [
-  { key: DataTypeValues.ATTACK, label: 'ATT' },
-  { key: DataTypeValues.SERVE, label: 'SER' },
-  { key: DataTypeValues.DEFENSE, label: 'DEF' },
-  { key: DataTypeValues.RECEP, label: 'REC' },
-  { key: DataTypeValues.BLOCK, label: 'BLC' },
-  { key: DataTypeValues.SET, label: 'SET' },
+const actionTabs: DataType[] = [
+  DataTypeValues.ATTACK,
+  DataTypeValues.SERVE,
+  DataTypeValues.DEFENSE,
+  DataTypeValues.RECEP,
+  DataTypeValues.BLOCK,
+  DataTypeValues.SET,
 ]
 
 export default function ActionGrid() {
   const dispatch = useDispatch()
+  const ts = useTranslations('skillsShort')
+  const tq = useTranslations('quality')
   const liveMatch = useSelector((state: RootState) => state.volley.liveMatch)
   const [activeAction, setActiveAction] = useState<DataType>(
     DataTypeValues.ATTACK,
   )
   const [lastTapped, setLastTapped] = useState<string | null>(null)
 
-  const qualityLabels = notionNotationLabels[activeAction]
+  const skill = SKILL_KEY[activeAction]
   // ---- Only the qualities tracked for this skill get a button ----
   const qualities = trackedQualities[activeAction]
 
@@ -71,7 +74,7 @@ export default function ActionGrid() {
       {/* ---- Action type tabs + rating rules ---- */}
       <div className="flex items-center gap-1">
         <div className="glass-inset flex flex-1 gap-0.5 rounded-xl p-0.5">
-          {actionTabs.map(({ key, label }) => (
+          {actionTabs.map((key) => (
             <button
               key={key}
               onClick={() => setActiveAction(key)}
@@ -81,7 +84,7 @@ export default function ActionGrid() {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              {label}
+              {ts(SKILL_KEY[key])}
             </button>
           ))}
         </div>
@@ -99,7 +102,7 @@ export default function ActionGrid() {
                 <th key={q} className="px-1 pb-2 text-center">
                   <div className="text-xs font-bold">{q}</div>
                   <div className="truncate text-[0.75rem] text-muted-foreground">
-                    {qualityLabels[q]}
+                    {tq(`${skill}.${QUALITY_KEY[q]}`)}
                   </div>
                 </th>
               ))}

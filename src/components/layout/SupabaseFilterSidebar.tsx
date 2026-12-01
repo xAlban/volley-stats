@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
@@ -20,6 +21,8 @@ import { usePlayerToggle } from '@/hooks/usePlayerToggle'
 
 export default function SupabaseFilterSidebar() {
   const dispatch = useDispatch()
+  const t = useTranslations('filters')
+  const tc = useTranslations('common')
   const {
     supabaseAllPlayers,
     supabaseSelectedPlayers,
@@ -49,7 +52,7 @@ export default function SupabaseFilterSidebar() {
       const data = await fetchSupabaseData()
       dispatch(setSupabaseData(data))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch data')
+      setError(err instanceof Error ? err.message : tc('fetchError'))
     } finally {
       setLoading(false)
     }
@@ -74,7 +77,9 @@ export default function SupabaseFilterSidebar() {
   return (
     <div className="flex flex-col gap-5 p-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold tracking-tight">Filters</h2>
+        <h2 className="text-sm font-semibold tracking-tight">
+          {tc('filters')}
+        </h2>
         <Button
           onClick={handleRefresh}
           disabled={loading}
@@ -82,7 +87,7 @@ export default function SupabaseFilterSidebar() {
           variant="outline"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          {loading ? 'Loading...' : 'Refresh'}
+          {loading ? tc('loading') : tc('refresh')}
         </Button>
       </div>
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -91,14 +96,14 @@ export default function SupabaseFilterSidebar() {
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Teams
+              {t('teams')}
             </h3>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => dispatch(setSupabaseSelectedTeams([]))}
             >
-              {allTeamsSelected ? 'All' : 'Clear'}
+              {allTeamsSelected ? tc('all') : tc('clear')}
             </Button>
           </div>
           {userTeams.map((t) => {

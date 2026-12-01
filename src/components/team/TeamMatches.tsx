@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
@@ -28,6 +29,8 @@ import { Archive, ArchiveRestore, Check, Pencil, Trash2, X } from 'lucide-react'
 
 export default function TeamMatches({ team }: { team: TeamInfo }) {
   const dispatch = useDispatch()
+  const tr = useTranslations('matches')
+  const tc = useTranslations('common')
   const { userTeams } = useSelector((state: RootState) => state.volley)
   const [matches, setMatches] = useState<MatchInfo[]>([])
   const [loading, setLoading] = useState(true)
@@ -82,7 +85,7 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
   }, [load])
 
   async function handleDelete(matchId: string) {
-    if (!confirm('Delete this match and all its actions?')) return
+    if (!confirm(tr('confirmDelete'))) return
     try {
       await deleteMatch(matchId)
       await load()
@@ -122,19 +125,14 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Matches ({activeMatches.length})</CardTitle>
-          <CardDescription>
-            Reassign, archive (hidden from stats, can be restored) or delete
-            matches.
-          </CardDescription>
+          <CardTitle>{tr('title', { count: activeMatches.length })}</CardTitle>
+          <CardDescription>{tr('description')}</CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-sm text-muted-foreground">Loading...</p>
+            <p className="text-sm text-muted-foreground">{tc('loading')}</p>
           ) : activeMatches.length === 0 && archivedMatches.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No matches yet. Create one from the Input section.
-            </p>
+            <p className="text-sm text-muted-foreground">{tr('empty')}</p>
           ) : (
             <div className="flex flex-col gap-2">
               {activeMatches.map((m) =>
@@ -145,13 +143,13 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                     className="glass-inset flex flex-wrap items-center gap-2 rounded-xl px-3 py-2.5"
                   >
                     <Input
-                      aria-label="Opponent"
+                      aria-label={tr('opponent')}
                       value={editOpponent}
                       onChange={(e) => setEditOpponent(e.target.value)}
                       className="h-9 min-w-40 flex-1"
                     />
                     <Input
-                      aria-label="Match date"
+                      aria-label={tr('matchDate')}
                       type="date"
                       value={editDate}
                       onChange={(e) => setEditDate(e.target.value)}
@@ -163,7 +161,7 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                       onClick={saveEdit}
                     >
                       <Check className="size-4" />
-                      Save
+                      {tc('save')}
                     </Button>
                     <Button
                       size="sm"
@@ -171,7 +169,7 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                       onClick={() => setEditingId(null)}
                     >
                       <X className="size-4" />
-                      Cancel
+                      {tc('cancel')}
                     </Button>
                   </div>
                 ) : (
@@ -187,16 +185,16 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                         {m.matchDate}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        · {m.actionCount} actions
+                        {tr('actions', { count: m.actionCount })}
                       </span>
                       {/* ---- Legacy: no setter rotation, excluded from rotation analysis ---- */}
                       {m.isLegacy && (
                         <Badge
                           variant="outline"
                           className="text-[0.75rem]"
-                          title="Recorded before setter-based rotations: counted in player stats, not in rotation analysis"
+                          title={tr('legacyTitle')}
                         >
-                          Legacy
+                          {tr('legacy')}
                         </Badge>
                       )}
                     </div>
@@ -205,8 +203,8 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                         size="icon"
                         variant="ghost"
                         className="h-8 w-8"
-                        title="Edit opponent and date"
-                        aria-label="Edit match"
+                        title={tr('editTitle')}
+                        aria-label={tr('editLabel')}
                         onClick={() => startEdit(m)}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -214,7 +212,7 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                       <NativeSelect
                         wrapperClassName="w-36"
                         className="h-8 rounded-lg"
-                        aria-label="Reassign match to team"
+                        aria-label={tr('reassignLabel')}
                         value={team.id}
                         onChange={(e) => handleReassign(m.id, e.target.value)}
                       >
@@ -228,8 +226,8 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                         size="icon"
                         variant="ghost"
                         className="h-8 w-8"
-                        title="Archive: hide from statistics"
-                        aria-label="Archive match"
+                        title={tr('archiveTitle')}
+                        aria-label={tr('archiveLabel')}
                         onClick={() => handleArchive(m.id, true)}
                       >
                         <Archive className="h-3.5 w-3.5" />
@@ -238,7 +236,7 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                         size="icon"
                         variant="ghost"
                         className="h-8 w-8 text-danger hover:text-danger"
-                        aria-label="Delete match"
+                        aria-label={tr('deleteLabel')}
                         onClick={() => handleDelete(m.id)}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -256,7 +254,7 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                     onClick={() => setShowArchived(!showArchived)}
                     className="flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground"
                   >
-                    Archived ({archivedMatches.length})
+                    {tr('archived', { count: archivedMatches.length })}
                     <span>{showArchived ? '−' : '+'}</span>
                   </button>
                   {showArchived && (
@@ -272,7 +270,7 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                             </span>
                             <span className="text-xs">{m.matchDate}</span>
                             <span className="text-xs">
-                              · {m.actionCount} actions
+                              {tr('actions', { count: m.actionCount })}
                             </span>
                           </div>
                           <Button
@@ -281,7 +279,7 @@ export default function TeamMatches({ team }: { team: TeamInfo }) {
                             onClick={() => handleArchive(m.id, false)}
                           >
                             <ArchiveRestore className="mr-1 h-3.5 w-3.5" />
-                            Unarchive
+                            {tr('unarchive')}
                           </Button>
                         </div>
                       ))}

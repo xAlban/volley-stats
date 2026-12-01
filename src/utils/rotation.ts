@@ -141,11 +141,20 @@ export function autoHandleLibero(match: LiveMatchState) {
 // ---- Bench players that may legally come in at a given court position ----
 export type SubKind = 'regular' | 'libero-in' | 'libero-out' | 'libero-switch'
 
+// ---- Why a substitution is refused (translated in the UI) ----
+export type SubBlockReason =
+  | 'onlyReplaced'
+  | 'liberoOnCourt'
+  | 'frontRow'
+  | 'cannotServe'
+  | 'replacedByLibero'
+  | 'noSubsLeft'
+
 export interface SubOption {
   player: LivePlayer
   kind: SubKind
   allowed: boolean
-  reason?: string
+  reason?: SubBlockReason
 }
 
 export function getSubOptions(
@@ -170,7 +179,7 @@ export function getSubOptions(
         player,
         kind: 'regular',
         allowed: false,
-        reason: 'Only the replaced player',
+        reason: 'onlyReplaced',
       }
     }
 
@@ -181,14 +190,14 @@ export function getSubOptions(
           player,
           kind: 'libero-in',
           allowed: false,
-          reason: 'Libero already on court',
+          reason: 'liberoOnCourt',
         }
       if (!canLiberoPlayAt(pos, match.isTeamServing))
         return {
           player,
           kind: 'libero-in',
           allowed: false,
-          reason: isFrontRow(pos) ? 'Front row' : 'Cannot serve',
+          reason: isFrontRow(pos) ? 'frontRow' : 'cannotServe',
         }
       return { player, kind: 'libero-in', allowed: true }
     }
@@ -199,7 +208,7 @@ export function getSubOptions(
         player,
         kind: 'regular',
         allowed: false,
-        reason: 'Replaced by libero',
+        reason: 'replacedByLibero',
       }
 
     if (!subsLeft)
@@ -207,7 +216,7 @@ export function getSubOptions(
         player,
         kind: 'regular',
         allowed: false,
-        reason: 'No subs left',
+        reason: 'noSubsLeft',
       }
     return { player, kind: 'regular', allowed: true }
   })
@@ -337,23 +346,28 @@ export function courtSnapshot(match: LiveMatchState): CourtSnapshot {
   })
 }
 
-// ---- Validation messages for a draft (empty array = valid) ----
+// ---- Validation errors for a draft, as message keys (empty = valid) ----
+export type LineupError =
+  | 'fillAll'
+  | 'liberoInLineup'
+  | 'maxLiberos'
+  | 'chooseReference'
+
 export function validateLineupDraft(
   draft: LineupDraft,
   players: LivePlayer[],
-): string[] {
-  const errors: string[] = []
+): LineupError[] {
+  const errors: LineupError[] = []
   const ids = COURT_POSITIONS.map((pos) => draft.lineup[pos])
-  if (ids.some((id) => id === null)) errors.push('Fill all 6 positions')
+  if (ids.some((id) => id === null)) errors.push('fillAll')
   if (ids.some((id) => id !== null && draft.liberoIds.includes(id)))
-    errors.push('A libero cannot be in the starting lineup')
-  if (draft.liberoIds.length > MAX_LIBEROS)
-    errors.push(`Max ${MAX_LIBEROS} liberos`)
+    errors.push('liberoInLineup')
+  if (draft.liberoIds.length > MAX_LIBEROS) errors.push('maxLiberos')
   if (
     ids.every((id) => id !== null) &&
     resolveReferencePlayer(draft, players) === null
   )
-    errors.push('Choose the rotation reference (setter)')
+    errors.push('chooseReference')
   return errors
 }
 

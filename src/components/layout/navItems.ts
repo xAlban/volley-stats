@@ -17,12 +17,12 @@ export type SectionKey =
   | 'profile'
 
 // ---- Single source for desktop sidebar and mobile tab bar ----
-export const navItems: { key: SectionKey; label: string; icon: LucideIcon }[] =
-  [
-    { key: 'home', label: 'Home', icon: Home },
-    { key: 'team', label: 'Team', icon: Shield },
-    { key: 'charts', label: 'Charts', icon: BarChart3 },
-    { key: 'analysis', label: 'Analysis', icon: TrendingUp },
-    { key: 'input', label: 'Input', icon: ClipboardPen },
-    { key: 'profile', label: 'Profile', icon: CircleUser },
-  ]
+// ---- Labels come from the `nav` messages, keyed by section ----
+export const navItems: { key: SectionKey; icon: LucideIcon }[] = [
+  { key: 'home', icon: Home },
+  { key: 'team', icon: Shield },
+  { key: 'charts', icon: BarChart3 },
+  { key: 'analysis', icon: TrendingUp },
+  { key: 'input', icon: ClipboardPen },
+  { key: 'profile', icon: CircleUser },
+]

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslations } from 'next-intl'
 import { RootState } from '@/store/store'
 import { setUserTeams, setTeamRoster } from '@/store/volleySlice'
 import { fetchUserProfile, fetchTeamPlayers } from '@/app/actions/supabase'
@@ -16,6 +17,7 @@ import CreateJoinTeam from '@/components/team/CreateJoinTeam'
 
 export default function TeamSection() {
   const dispatch = useDispatch()
+  const tr = useTranslations('sections.team')
   const { userTeams } = useSelector((state: RootState) => state.volley)
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -54,10 +56,7 @@ export default function TeamSection() {
 
   return (
     <div className="flex-1 overflow-y-auto p-4 md:p-6">
-      <PageHeader
-        title="Teams"
-        description="Manage your teams, matches, roster and members."
-      />
+      <PageHeader title={tr('title')} description={tr('description')} />
 
       {/* ---- Team switcher: segmented pill row ---- */}
       {userTeams.length > 0 && (
@@ -77,7 +76,7 @@ export default function TeamSection() {
             >
               {t.name}
               {/* ---- Archived teams stay reachable to unarchive them ---- */}
-              {t.archivedAt ? ' (archived)' : ''}
+              {t.archivedAt ? tr('archivedSuffix') : ''}
             </button>
           ))}
         </div>
@@ -86,15 +85,15 @@ export default function TeamSection() {
       {!selectedTeam ? (
         <CreateJoinTeam onChanged={loadTeams} />
       ) : loading ? (
-        <p className="text-sm text-muted-foreground">Loading team data...</p>
+        <p className="text-sm text-muted-foreground">{tr('loading')}</p>
       ) : (
         <>
           <Tabs defaultValue="overview" className="w-full gap-4">
             <TabsList>
-              <TabsTrigger value="overview">Overview</TabsTrigger>
-              <TabsTrigger value="matches">Matches</TabsTrigger>
-              <TabsTrigger value="roster">Roster</TabsTrigger>
-              <TabsTrigger value="members">Members</TabsTrigger>
+              <TabsTrigger value="overview">{tr('tabOverview')}</TabsTrigger>
+              <TabsTrigger value="matches">{tr('tabMatches')}</TabsTrigger>
+              <TabsTrigger value="roster">{tr('tabRoster')}</TabsTrigger>
+              <TabsTrigger value="members">{tr('tabMembers')}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="overview">

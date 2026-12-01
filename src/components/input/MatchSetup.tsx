@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+import PositionOptions from '@/components/shared/PositionOptions'
 import { useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '@/store/store'
@@ -47,6 +49,7 @@ const emptyDraft = (): LineupDraft => ({
 
 export default function MatchSetup() {
   const dispatch = useDispatch()
+  const t = useTranslations('setup')
   const { userTeams: allTeams, teamRoster } = useSelector(
     (state: RootState) => state.volley,
   )
@@ -216,9 +219,7 @@ export default function MatchSetup() {
   if (userTeams.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center p-6">
-        <p className="text-muted-foreground">
-          Join or create a team first from the Team section.
-        </p>
+        <p className="text-muted-foreground">{t('noTeam')}</p>
       </div>
     )
   }
@@ -229,12 +230,12 @@ export default function MatchSetup() {
         <PageHeader
           title={
             step === 1
-              ? 'New Match'
+              ? t('titleMatch')
               : step === 2
-                ? 'Select Players'
-                : 'Starting Lineup'
+                ? t('titlePlayers')
+                : t('titleLineup')
           }
-          description={`Step ${step} of 3`}
+          description={t('step', { step })}
         />
         {/* ---- Static progress: one thin segment per step ---- */}
         <div className="mt-3 flex gap-1.5">
@@ -261,7 +262,7 @@ export default function MatchSetup() {
             <>
               {/* ---- Team selection ---- */}
               <div className="space-y-2">
-                <label className="text-sm font-medium">Team</label>
+                <label className="text-sm font-medium">{t('team')}</label>
                 <NativeSelect
                   className="h-10"
                   value={teamId}
@@ -277,17 +278,17 @@ export default function MatchSetup() {
 
               {/* ---- Match selection ---- */}
               <div className="space-y-2">
-                <label className="text-sm font-medium">Match</label>
+                <label className="text-sm font-medium">{t('match')}</label>
                 <NativeSelect
                   className="h-10"
                   value={matchChoice}
                   onChange={(e) => setMatchChoice(e.target.value)}
                 >
-                  <option value="new">+ Create new match</option>
+                  <option value="new">{t('newMatch')}</option>
                   {existingMatches.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.opponentName} — {m.matchDate} ({m.actionCount})
-                      {m.isLegacy ? ' · legacy' : ''}
+                      {m.isLegacy ? t('legacySuffix') : ''}
                     </option>
                   ))}
                 </NativeSelect>
@@ -297,15 +298,17 @@ export default function MatchSetup() {
               {matchChoice === 'new' && (
                 <>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Opponent</label>
+                    <label className="text-sm font-medium">
+                      {t('opponent')}
+                    </label>
                     <Input
-                      placeholder="Opponent team name"
+                      placeholder={t('opponentPlaceholder')}
                       value={opponentName}
                       onChange={(e) => setOpponentName(e.target.value)}
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Date</label>
+                    <label className="text-sm font-medium">{t('date')}</label>
                     <Input
                       type="date"
                       value={matchDate}
@@ -321,7 +324,7 @@ export default function MatchSetup() {
                 disabled={!canGoToStep2}
                 onClick={() => setStep(2)}
               >
-                Next: Select Players
+                {t('nextPlayers')}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </>
@@ -333,23 +336,22 @@ export default function MatchSetup() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-sm font-medium">
-                    Players ({selectedPlayers.length} selected, min 6)
+                    {t('playersCount', { count: selectedPlayers.length })}
                   </label>
                   <Button variant="ghost" size="sm" onClick={handleSelectAll}>
                     {selectedPlayers.length === rosterNames.length
-                      ? 'Deselect All'
-                      : 'Select All'}
+                      ? t('deselectAll')
+                      : t('selectAll')}
                   </Button>
                 </div>
 
                 {loading ? (
                   <p className="text-sm text-muted-foreground">
-                    Loading players...
+                    {t('loadingPlayers')}
                   </p>
                 ) : rosterNames.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    No active players in roster. Add players below or in the
-                    Team section.
+                    {t('noPlayers')}
                   </p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2">
@@ -384,7 +386,7 @@ export default function MatchSetup() {
 
                 <div className="flex flex-wrap items-center gap-2">
                   <Input
-                    placeholder="Add new player"
+                    placeholder={t('newPlayerPlaceholder')}
                     value={newPlayer}
                     onChange={(e) => setNewPlayer(e.target.value)}
                     onKeyDown={(e) => {
@@ -408,13 +410,7 @@ export default function MatchSetup() {
                     wrapperClassName="w-24"
                     className="h-10"
                   >
-                    <option value="">Pos</option>
-                    <option value="OH">OH</option>
-                    <option value="MB">MB</option>
-                    <option value="S">S</option>
-                    <option value="OP">OP</option>
-                    <option value="L">L</option>
-                    <option value="DS">DS</option>
+                    <PositionOptions />
                   </NativeSelect>
                   <label className="flex items-center gap-1 text-xs cursor-pointer">
                     <input
@@ -423,13 +419,15 @@ export default function MatchSetup() {
                       checked={newPlayerIsLibero}
                       onChange={(e) => setNewPlayerIsLibero(e.target.checked)}
                     />
-                    Libero
+                    {t('libero')}
                   </label>
                   <Button
                     variant="outline"
                     size="icon"
                     onClick={handleAddPlayer}
                     disabled={!newPlayer.trim()}
+                    aria-label={t('addPlayer')}
+                    title={t('addPlayer')}
                   >
                     <Plus className="h-4 w-4" />
                   </Button>
@@ -443,7 +441,7 @@ export default function MatchSetup() {
                   onClick={() => setStep(1)}
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back
+                  {t('back')}
                 </Button>
                 <Button
                   className="flex-1"
@@ -464,7 +462,7 @@ export default function MatchSetup() {
                     setStep(3)
                   }}
                 >
-                  Next: Lineup
+                  {t('nextLineup')}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </div>
@@ -487,7 +485,7 @@ export default function MatchSetup() {
                   onClick={() => setStep(2)}
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back
+                  {t('back')}
                 </Button>
                 <Button
                   className="flex-1"
@@ -495,7 +493,7 @@ export default function MatchSetup() {
                   onClick={handleStart}
                 >
                   <Play className="mr-2 h-4 w-4" />
-                  Start ({lineupCount}/6)
+                  {t('start', { count: lineupCount })}
                 </Button>
               </div>
             </>

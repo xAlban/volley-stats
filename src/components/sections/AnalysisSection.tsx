@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslations } from 'next-intl'
 import { RootState } from '@/store/store'
 import { setSupabaseData } from '@/store/volleySlice'
 import { fetchSupabaseData } from '@/app/actions/supabase'
@@ -13,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 export default function AnalysisSection() {
   const dispatch = useDispatch()
+  const t = useTranslations('sections.analysis')
   const supabaseRows = useSelector(
     (state: RootState) => state.volley.supabaseRows,
   )
@@ -30,15 +32,15 @@ export default function AnalysisSection() {
 
   return (
     <FilterLayout
-      title="Analysis"
-      description="Progression over time, efficiency per player and per setter rotation."
+      title={t('title')}
+      description={t('description')}
       showFilters={tab !== 'progression'}
     >
       <Tabs value={tab} onValueChange={setTab} className="gap-4">
         <TabsList>
-          <TabsTrigger value="progression">Progression</TabsTrigger>
-          <TabsTrigger value="players">By Player</TabsTrigger>
-          <TabsTrigger value="rotation">By Rotation</TabsTrigger>
+          <TabsTrigger value="progression">{t('tabProgression')}</TabsTrigger>
+          <TabsTrigger value="players">{t('tabPlayers')}</TabsTrigger>
+          <TabsTrigger value="rotation">{t('tabRotation')}</TabsTrigger>
         </TabsList>
         <TabsContent value="progression">
           <ProgressionPanel />

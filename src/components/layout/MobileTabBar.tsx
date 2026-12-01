@@ -1,6 +1,7 @@
 'use client'
 
 import { useDispatch, useSelector } from 'react-redux'
+import { useTranslations } from 'next-intl'
 import { RootState } from '@/store/store'
 import { setCurrentSection } from '@/store/volleySlice'
 import { navItems } from '@/components/layout/navItems'
@@ -9,13 +10,14 @@ import { cn } from '@/lib/utils'
 // ---- Mobile bottom navigation: glass bar above the safe area ----
 export default function MobileTabBar() {
   const dispatch = useDispatch()
+  const t = useTranslations('nav')
   const currentSection = useSelector(
     (state: RootState) => state.volley.currentSection,
   )
 
   return (
     <nav className="glass-strong fixed inset-x-0 bottom-0 z-50 flex rounded-none border-x-0 border-b-0 px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
-      {navItems.map(({ key, label, icon: Icon }) => {
+      {navItems.map(({ key, icon: Icon }) => {
         const active = currentSection === key
         return (
           <button
@@ -36,7 +38,7 @@ export default function MobileTabBar() {
             >
               <Icon className="size-5" />
             </span>
-            {label}
+            {t(key)}
           </button>
         )
       })}

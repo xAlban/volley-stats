@@ -254,48 +254,6 @@ export interface LiveMatchState {
   selectedPlayerId: string | null
 }
 
-export const notionNotationLabels: Record<
-  DataType,
-  Record<NotionNotation, string>
-> = {
-  attaque: {
-    '++': 'Kill',
-    '+': 'Good',
-    '-': 'Too easy',
-    '/': 'Error',
-  },
-  défense: {
-    '++': 'Perfect',
-    '+': 'Attackable',
-    '-': 'Not attackable',
-    '/': 'Error',
-  },
-  réception: {
-    '++': 'Perfect',
-    '+': 'Good',
-    '-': 'Bad',
-    '/': 'Error',
-  },
-  service: {
-    '++': 'Ace',
-    '+': 'Good',
-    '-': 'Too easy',
-    '/': 'Error',
-  },
-  bloc: {
-    '++': 'Kill',
-    '+': 'Touch',
-    '-': 'Poor',
-    '/': 'Error',
-  },
-  passe: {
-    '++': 'Perfect',
-    '+': 'Good',
-    '-': 'Bad',
-    '/': 'Error',
-  },
-}
-
 // ---- Qualities offered in the input grid per skill. Block only tracks
 //      kill blocks and defense is pass / fail; older rows may still hold
 //      the other qualities ----
@@ -306,58 +264,4 @@ export const trackedQualities: Record<DataType, NotionNotation[]> = {
   passe: ['++', '+', '-', '/'],
   défense: ['+', '-'],
   bloc: ['++'],
-}
-
-// ---- Explicit rating rules: judge by what happens on the NEXT touch ----
-export interface RatingRules {
-  intro?: string
-  rules: Partial<Record<NotionNotation, string>>
-}
-
-export const ratingRules: Record<DataType, RatingRules> = {
-  réception: {
-    rules: {
-      '++': 'Setter can set every option, middle included, moving 1 step max',
-      '+': 'Setter can set at least 2 hitters, but not the middle',
-      '-': 'Only a high ball to one hitter, someone else must set, or free ball back',
-      '/': 'Ace, or overpass attacked directly by the opponent',
-    },
-  },
-  service: {
-    intro: "Mirror of the opponent's reception",
-    rules: {
-      '++': 'Ace, or reception the opponent cannot play',
-      '+': "Opponent's reception would be a - (high ball only or free ball back)",
-      '-': "Opponent's reception would be a + or ++",
-      '/': 'Service error',
-    },
-  },
-  attaque: {
-    rules: {
-      '++': 'Point, block-out included',
-      '+': 'Opponent digs but cannot attack fast (high ball or free ball)',
-      '-': 'Opponent digs and attacks normally, or we are blocked and cover',
-      '/': 'Out, net, violation, or blocked for a point',
-    },
-  },
-  défense: {
-    intro: 'Only rate when the player touches the ball',
-    rules: {
-      '+': 'After the dig our team can attack (a high ball counts)',
-      '-': 'Touched, but no attack possible (dead ball or free ball back)',
-    },
-  },
-  bloc: {
-    rules: {
-      '++': 'Block that scores the point',
-    },
-  },
-  passe: {
-    rules: {
-      '++': 'Hitter faces 1 blocker or none',
-      '+': 'Hitter can swing hard against a formed block',
-      '-': 'Hitter has to adapt (tip, roll shot)',
-      '/': 'Ball-handling fault or unhittable set',
-    },
-  },
 }
